@@ -1,0 +1,37 @@
+/* middle · ScrollHintRow 전용 스타일 */
+
+/* 가로 스크롤 영역 */
+.container {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+}
+
+/* 스크롤 안내 팝업 */
+.hint {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    background-color: rgba(0, 0, 0, 0.4);
+    color: #fff;
+    border-radius: 9999px;
+    padding-left: 12px;
+    padding-right: 12px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    line-height: 16px;
+    white-space: nowrap;
+    pointer-events: none;
+    transform: translate(0, -50%);
+}
+
+/* 안내 화살표 */
+.hintIcon {
+    pointer-events: none;
+}
+

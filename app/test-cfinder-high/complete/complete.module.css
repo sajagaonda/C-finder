@@ -1,0 +1,95 @@
+/* ========================================
+   complete.module.css · app/test-cfinder-high/complete/page.tsx
+   이 페이지 전용 스타일
+======================================== */
+
+/* 페이지 전체 */
+.page {
+    display: flex;
+    min-height: 100vh;
+    align-items: center;
+    justify-content: center;
+    background-color: #f9fafb;
+    padding-left: 20px;
+    padding-right: 20px;
+    max-width: 760px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* 안내 카드 */
+.card {
+    width: 100%;
+    max-width: 600px;
+    border-radius: 16px;
+    background-color: #fff;
+    padding: 32px;
+    text-align: center;
+}
+
+/* 상태 배지 */
+.badge {
+    display: inline-block;
+    border-radius: 9999px;
+    background-color: #eff6ff;
+    padding-left: 16px;
+    padding-right: 16px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 700;
+    color: #2563eb;
+}
+
+/* 제목 */
+.title {
+    margin-top: 20px;
+    font-size: 24px;
+    line-height: 32px;
+    font-weight: 800;
+}
+
+/* 안내 문구 */
+.description {
+    margin-top: 20px;
+    line-height: 28px;
+    color: #6b7280;
+}
+
+/* 결과 보기 버튼 */
+.resultButton {
+    margin-top: 40px;
+    height: 62px;
+    width: 100%;
+    border-radius: 12px;
+    background-color: #5777e9;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 700;
+    color: #fff;
+}
+
+/* 다시 검사 버튼 */
+.retryButton {
+    margin-top: 12px;
+    height: 54px;
+    width: 100%;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    border-color: #d1d5db;
+    background-color: #fff;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 700;
+    color: #374151;
+}
+
+
+/* 모바일 안내 카드: 작은 화면에서 내부 여백 조정 */
+@media (max-width: 480px) {
+    .card {
+        min-width: 0;
+        padding: 20px;
+    }
+}

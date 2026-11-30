@@ -1,0 +1,38 @@
+/* 레이더 차트 격자 */
+.gridRing {
+    fill: none;
+    stroke: #E5E7EB;
+    stroke-width: 1;
+}
+
+/* 레이더 차트 축 */
+.gridAxis {
+    stroke: #E5E7EB;
+    stroke-width: 1;
+}
+
+/* 검사 점수 다각형 */
+.dataPolygon {
+    fill: rgba(37, 99, 235, 0.18);
+    stroke: #2563EB;
+    stroke-width: 2;
+}
+
+/* 축 글자 */
+.axisLabel {
+    font-size: 12px;
+    fill: #6B7280;
+}
+
+/* 점수 글자 */
+.scoreLabel {
+    font-size: 11px;
+    fill: #5777e9;
+}
+
+/* 레이더 차트: 원본 350px 크기를 최대값으로 유지하며 모바일에서 축소 */
+.chart {
+    max-width: 100%;
+    height: auto;
+    min-width: 0;
+}

@@ -1,0 +1,106 @@
+/* ========================================
+   mainQuestion.module.css · app/test-cfinder-middle/question/page.tsx
+   이 페이지 전용 스타일
+======================================== */
+
+/* 본 진단 문항 카드 (7~64번) */
+.questionCard {
+    border-radius: 16px;
+    padding: 16px;
+    background-color: transparent;
+}
+
+/* 문항 제목 */
+.questionTitle {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 24px;
+}
+
+/* 응답 영역 */
+.answerContainer {
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* 응답 버튼 목록 */
+.answerButtonGroup {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* 응답 버튼 기본 스타일 */
+.answerButton {
+    background-color: #D2D7DC;
+    display: inline-flex;
+    height: 34px;
+    width: 34px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 700;
+    color: #fff;
+}
+
+/* 응답 범위 안내 행 */
+.answerLabels {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+}
+
+/* 낮은 점수 안내 */
+.answerLabelLeft {
+    font-size: 12px;
+    line-height: 16px;
+    color: #6b7280;
+}
+
+/* 높은 점수 안내 */
+.answerLabelRight {
+    font-size: 12px;
+    line-height: 16px;
+    color: #6b7280;
+}
+
+/* 문항 하단 구분선 */
+.divider {
+    margin-top: 20px;
+    height: 1px;
+    width: 100%;
+    background-color: #D2D7DC;
+}
+
+/* 응답 가능 상태 */
+.enabled {
+    opacity: 1.0;
+}
+
+/* 응답 잠금 상태 (기능 유지) */
+.locked {
+    pointer-events: none;
+    opacity: 0.5;
+}
+
+/* 선택한 응답 */
+.answerButton[aria-pressed="true"] {
+    background-color: #5777e9;
+}
+
+/* 작은 모바일 화면에서도 6개 응답 버튼이 한 줄에 들어오도록 조정 */
+@media (max-width: 360px) {
+    .answerButtonGroup {
+        gap: 4px;
+    }
+    .answerButton {
+        width: 30px;
+        height: 30px;
+        flex-shrink: 0;
+    }
+}

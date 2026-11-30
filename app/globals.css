@@ -1,0 +1,80 @@
+/* ========================================
+   전체 사이트 공통 CSS
+   기본 글꼴과 브라우저 초기화만 관리합니다.
+   페이지 카드, 너비, 버튼 색상은 각 module.css에서 정의합니다.
+======================================== */
+
+/* 01. 기본 박스 모델 */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+/* 02. 브라우저 기본 여백 및 공통 바깥 배경 */
+html {
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+}
+body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: #F2F4F6;
+    color: #414042;
+    font-family: Pretendard, sans-serif;
+}
+
+/* 03. 기본 글꼴 (PDF는 별도 Font.register 사용) */
+@font-face {
+    font-family: Pretendard;
+    src: url('/fonts/Pretendard-Regular.otf');
+    font-weight: 400;
+}
+@font-face {
+    font-family: Pretendard;
+    src: url('/fonts/Pretendard-Bold.otf');
+    font-weight: 600 900;
+}
+
+/* 04. 브라우저 기본 제목과 문단 초기화 */
+h1, h2, h3, h4, h5, h6, p, ul, ol, blockquote, figure {
+    margin: 0;
+    padding: 0;
+}
+h1, h2, h3, h4, h5, h6 {
+    font-size: inherit;
+    font-weight: inherit;
+}
+ul, ol {
+    list-style: none;
+}
+
+/* 05. 입력 요소 기본값 (페이지 디자인을 강제하지 않음) */
+button, input, select, textarea {
+    font: inherit;
+    color: inherit;
+    margin: 0;
+    padding: 0;
+}
+button {
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+button:disabled {
+    cursor: default;
+}
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* 06. 이미지 기본 표시 */
+img, svg, video, canvas {
+    display: block;
+    vertical-align: middle;
+}
+img, video {
+    max-width: 100%;
+    height: auto;
+}

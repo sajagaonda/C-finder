@@ -1,0 +1,94 @@
+/* high · TopNavigatorExit 전용 스타일 */
+
+/* 팝업 배경 */
+.overlay {
+    position: fixed;
+    inset: 0px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 50;
+}
+
+/* 종료 확인 팝업 */
+.modal {
+    background-color: #fff;
+    border-radius: 12px;
+    padding: 24px;
+    width: 300px;
+    max-width: calc(100% - 32px);
+    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+/* 팝업 제목 */
+.modalTitle {
+    text-align: center;
+    color: #ef4444;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 16px;
+}
+
+/* 팝업 버튼 배열 */
+.modalButtons {
+    display: flex;
+    gap: 5px;
+}
+
+/* 종료 확인 버튼 */
+.confirmButton {
+    background-color: #5777e9;
+    color: #fff;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    width: 100%;
+    border-radius: 8px;
+    font-weight: 700;
+}
+
+/* 취소 버튼 */
+.cancelButton {
+    background-color: #5777e9;
+    color: #fff;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    width: 100%;
+    border-radius: 8px;
+    font-weight: 700;
+}
+
+/* 상단 고정 메뉴 */
+.header {
+    border-top: 1px solid #F2F4F6;
+    position: fixed;
+    z-index: 10;
+    top: 0px;
+    left: 50%;
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 760px;
+    background-color: #fff;
+    transform: translate(-50%, 0);
+}
+
+/* 상단 빈 공간 */
+.spacer {
+    width: 55px;
+}
+
+/* 제목 */
+.title {
+    font-weight: 700;
+    padding: 20px;
+    color: #414042;
+}
+
+/* 종료 버튼 */
+.exitButton {
+    cursor: pointer;
+    padding: 20px;
+    width: 55px;
+}
+

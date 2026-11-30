@@ -1,0 +1,41 @@
+/* middle · TopNavigator 전용 스타일 */
+
+/* 상단 고정 메뉴 */
+.header {
+    border-top: 1px solid #F2F4F6;
+    position: fixed;
+    z-index: 10;
+    top: 0px;
+    left: 50%;
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 760px;
+    background-color: #fff;
+    transform: translate(-50%, 0);
+}
+
+/* 뒤로가기 버튼 */
+.backButton {
+    cursor: pointer;
+    padding: 20px;
+    width: 55px;
+}
+
+/* 뒤로가기 아이콘 */
+.backIcon {
+    pointer-events: none;
+}
+
+/* 제목 */
+.title {
+    font-weight: 700;
+    padding: 20px;
+    color: #414042;
+}
+
+/* 상단 빈 공간 */
+.spacer {
+    width: 55px;
+}
+

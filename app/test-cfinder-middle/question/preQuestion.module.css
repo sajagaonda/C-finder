@@ -1,0 +1,177 @@
+/* ========================================
+   preQuestion.module.css · app/test-cfinder-middle/question/page.tsx
+   이 페이지 전용 스타일
+======================================== */
+
+/* 사전 진단 카드 */
+.preQuestionCard {
+    border-radius: 16px;
+    background-color: #fff;
+    padding: 16px;
+}
+@media (min-width: 768px) {
+    .preQuestionCard {
+        padding: 24px;
+    }
+}
+
+
+/* 1~6번 문항 및 응답 UI (FirstSix.tsx) */
+
+/* 전체 영역 */
+.container {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+/* 문항 영역 */
+.question {
+    margin-bottom: 24px;
+}
+
+/* 문항 제목 */
+.questionTitle {
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+/* 지역 선택 보기 카드 */
+.optionsBoxRegion {
+    margin-top: 8px;
+    margin-bottom: 8px;
+    padding: 12px;
+    border-radius: 4px;
+    border: 1px solid #e5e7eb;
+    background-color: #fff;
+}
+
+/* 지역 보기 제목 */
+.optionsTitleRegion {
+    font-size: 12px;
+    line-height: 16px;
+    color: #4b5563;
+    margin-bottom: 4px;
+}
+
+/* 지역 목록 */
+.optionsGridRegion {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+/* 과목 선택 보기 카드 */
+.optionsBoxSubject {
+    margin-top: 8px;
+    margin-bottom: 8px;
+    padding: 12px;
+    border-radius: 4px;
+    border: 1px solid #e5e7eb;
+    background-color: #fff;
+}
+
+/* 과목 보기 제목 */
+.optionsTitleSubject {
+    font-size: 12px;
+    line-height: 16px;
+    color: #4b5563;
+    margin-bottom: 4px;
+}
+
+/* 과목 목록 */
+.optionsGridSubject {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+/* 응답 행 */
+.answerRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+    align-items: flex-start;
+}
+
+/* 선택 메뉴 영역 */
+.selectWrapper {
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* 선택 메뉴 */
+.select {
+    max-width: 100%;
+    border: 1px solid #e5e7eb;
+    border-radius: 4px;
+    padding-left: 12px;
+    padding-right: 12px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    font-size: 14px;
+    line-height: 20px;
+    background-color: #fff;
+}
+
+/* 학년/성별 선택 버튼 */
+.optionButton {
+    padding-left: 16px;
+    padding-right: 16px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    border-radius: 4px;
+    border: 1px solid #e5e7eb;
+    font-size: 14px;
+    line-height: 20px;
+    color: #4b5563;
+    background-color: #f4f4f4;
+}
+
+/* 척도 선택 버튼 */
+.scaleButton {
+    width: 40px;
+    height: 40px;
+    border-radius: 9999px;
+    border: 1px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    line-height: 20px;
+    color: #4b5563;
+    background-color: #f4f4f4;
+}
+
+/* 선택된 응답 */
+.selected {
+    color: #fff;
+    background-color: #5777e9;
+}
+
+/* 다음 버튼 */
+.nextButton {
+    margin-top: 16px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    border-radius: 8px;
+    color: #fff;
+    font-weight: 500;
+    background-color: #5777e9;
+}
+
+/* 응답 불가 상태 (이전 문항 미응답) */
+.optionButton:disabled,
+.scaleButton:disabled {
+    opacity: 0.3;
+}
+.nextButton:disabled {
+    opacity: 0.4;
+}

@@ -1,0 +1,148 @@
+/* ========================================
+   question.module.css · app/test-cfinder-high/question/page.tsx
+   이 페이지 전용 스타일
+======================================== */
+
+/* 문항 없음 화면 */
+.emptyPage {
+    display: flex;
+    min-height: 100vh;
+    align-items: center;
+    justify-content: center;
+    background-color: #f9fafb;
+    padding-left: 20px;
+    padding-right: 20px;
+    max-width: 760px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* 문항 없음 카드 */
+.emptyCard {
+    border-radius: 16px;
+    background-color: #fff;
+    padding: 24px;
+    text-align: center;
+}
+
+/* 문항 없음 메시지 */
+.emptyMessage {
+    font-weight: 700;
+}
+
+/* 처음으로 버튼 */
+.emptyBackButton {
+    background-color: #5777e9;
+    margin-top: 20px;
+    border-radius: 12px;
+    padding-left: 20px;
+    padding-right: 20px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    color: #fff;
+}
+
+/* 페이지 전체 */
+.page {
+    position: relative;
+    display: flex;
+    min-height: 100vh;
+    flex-direction: column;
+    background-color: #f9fafb;
+    padding-bottom: 150px;
+    max-width: 760px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* 진행률 영역 */
+.progressArea {
+    margin-top: 100px;
+    width: 100%;
+    padding-left: 24px;
+    padding-right: 24px;
+}
+
+/* 페이지 번호 */
+.pageNumber {
+    margin-top: 12px;
+    text-align: center;
+    font-size: 14px;
+    line-height: 20px;
+    color: #6b7280;
+}
+
+/* 문항 목록 */
+.questionList {
+    margin-left: auto;
+    margin-right: auto;
+    margin-top: 24px;
+    display: flex;
+    width: 100%;
+    max-width: 760px;
+    flex-direction: column;
+    padding-left: 16px;
+    padding-right: 16px;
+}
+.questionList > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 24px;
+}
+
+/* 하단 고정 영역 */
+.footer {
+    border-top: 1px solid #F2F4F6;
+    position: fixed;
+    bottom: 0px;
+    left: 50%;
+    width: 100%;
+    max-width: 760px;
+    background-color: #fff;
+    padding-left: 20px;
+    padding-right: 20px;
+    padding-bottom: 36px;
+    padding-top: 12px;
+    transform: translate(-50%, 0);
+}
+
+/* 하단 버튼 배열 */
+.footerButtons {
+    display: flex;
+    gap: 12px;
+}
+
+/* 이전 버튼 */
+.previousButton {
+    color: #5777e9;
+    height: 62px;
+    width: 120px;
+    border-radius: 12px;
+    border: 1px solid #5777e9;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+/* 다음 / 완료 버튼 */
+.nextButton {
+    background-color: #5777e9;
+    height: 62px;
+    flex: 1 1 0%;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+}
+
+/* 다음 버튼 비활성 상태 */
+.nextButton:disabled {
+    background-color: #D2D7DC;
+}
+
+/* 모바일 하단 버튼: 좁은 화면에서 이전 버튼 너비 조정 */
+@media (max-width: 360px) {
+    .previousButton {
+        width: 90px;
+    }
+    .nextButton {
+        min-width: 0;
+    }
+}

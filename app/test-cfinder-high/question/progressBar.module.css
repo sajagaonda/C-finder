@@ -1,0 +1,52 @@
+/* high · ProgressBar 전용 스타일 */
+
+/* 전체 영역 */
+.container {
+    position: fixed;
+    top: 60px;
+    left: 50%;
+    width: 100%;
+    max-width: 760px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    background-color: #F9FAFB;
+    z-index: 10;
+    transform: translate(-50%, 0);
+}
+
+/* 진행률 행 */
+.row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-left: 16px;
+    padding-right: 16px;
+}
+
+/* 진행률 숫자 */
+.percentage {
+    font-size: 14px;
+    line-height: 20px;
+    color: #6b7280;
+}
+
+/* 진행률 배경 막대 */
+.track {
+    flex: 1 1 0%;
+    height: 8px;
+    margin-left: 8px;
+    background-color: #d1d5db;
+    border-radius: 9999px;
+    overflow: hidden;
+}
+
+/* 진행률 채움 막대 */
+.fill {
+    background-color: #5777e9;
+    height: 100%;
+    border-radius: 9999px;
+    transition-property: all;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 300ms;
+}
+

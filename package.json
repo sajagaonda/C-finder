@@ -1,0 +1,33 @@
+{
+  "name": "cfinder-site",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 14000",
+    "build": "next build",
+    "start": "next start -p 14000",
+    "typecheck": "tsc --noEmit",
+    "test:scoring": "node scripts/check-scoring.cjs",
+    "postinstall": "node scripts/setup-fonts.cjs",
+    "predev": "node scripts/setup-fonts.cjs",
+    "prebuild": "node scripts/setup-fonts.cjs"
+  },
+  "dependencies": {
+    "next": "14.2.35",
+    "react": "18.2.0",
+    "react-dom": "18.2.0",
+    "@react-pdf/renderer": "4.5.1",
+    "emoji-regex-xs": "1.0.0",
+    "is-url": "1.2.4",
+    "jay-peg": "1.1.1",
+    "linebreak": "1.1.0",
+    "yoga-layout": "3.2.1",
+    "pretendard": "1.3.9"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.4",
+    "@types/node": "^20",
+    "@types/react": "^18",
+    "@types/react-dom": "^18"
+  }
+}

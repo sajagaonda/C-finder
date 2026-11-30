@@ -1,0 +1,75 @@
+/* ========================================
+   home.module.css · app/page.tsx
+   이 페이지 전용 스타일
+======================================== */
+
+/* 페이지 전체 */
+.page {
+    display: flex;
+    min-height: 100vh;
+    align-items: center;
+    justify-content: center;
+    background-color: #f9fafb;
+    padding-left: 20px;
+    padding-right: 20px;
+    max-width: 760px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* 안내 카드 */
+.card {
+    width: 100%;
+    max-width: 600px;
+    border-radius: 16px;
+    background-color: #fff;
+    padding: 32px;
+    text-align: center;
+}
+
+/* 제목 */
+.title {
+    font-size: 30px;
+    line-height: 36px;
+    font-weight: 700;
+}
+
+/* 안내 문구 */
+.description {
+    margin-top: 16px;
+    color: #6b7280;
+}
+
+/* 검사 선택 목록 */
+.choiceList {
+    margin-top: 32px;
+    display: grid;
+    gap: 16px;
+}
+
+/* 중학생 검사 링크 */
+.middleLink {
+    border-radius: 12px;
+    background-color: #5777e9;
+    padding: 20px;
+    font-weight: 700;
+    color: #fff;
+}
+
+/* 고등학생 검사 링크 */
+.highLink {
+    border-radius: 12px;
+    background-color: #5777e9;
+    padding: 20px;
+    font-weight: 700;
+    color: #fff;
+}
+
+
+/* 모바일 메인 카드 */
+@media (max-width: 480px) {
+    .card {
+        min-width: 0;
+        padding: 20px;
+    }
+}

@@ -1,0 +1,1719 @@
+/* ========================================
+   result.module.css · app/test-cfinder-high/result/page.tsx
+   이 페이지 전용 스타일
+======================================== */
+
+/* ========================================
+   01. 로딩 및 결과 없음
+======================================== */
+
+/* loadingPage · 원본 222행 */
+.loadingPage {
+    min-height: 100vh;
+    background-color: #ffffff;
+    max-width: 760px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 16px;
+    padding-right: 16px;
+    padding-top: 32px;
+    padding-bottom: 32px;
+}
+
+/* loadingMessage · 원본 223행 */
+.loadingMessage {
+    font-size: 14px;
+    line-height: 20px;
+    color: #6b7280;
+}
+
+/* emptyPage · 원본 230행 */
+.emptyPage {
+    min-height: 100vh;
+    background-color: #ffffff;
+    max-width: 760px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 16px;
+    padding-right: 16px;
+    padding-top: 32px;
+    padding-bottom: 32px;
+}
+
+/* emptyTitle · 원본 231행 */
+.emptyTitle {
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 700;
+}
+
+/* emptyCard · 원본 232행 */
+.emptyCard {
+    margin-top: 16px;
+    padding: 16px;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    background-color: #fff;
+}
+
+/* emptyMessage · 원본 233행 */
+.emptyMessage {
+    color: #4b5563;
+}
+
+/* emptyActions · 원본 234행 */
+.emptyActions {
+    margin-top: 16px;
+    display: flex;
+    gap: 8px;
+}
+
+/* emptyBackButton · 원본 235행 */
+.emptyBackButton {
+    padding-left: 16px;
+    padding-right: 16px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    border-radius: 4px;
+    background-color: #111827;
+    color: #fff;
+}
+
+/* ========================================
+   02. 보고서 전체 및 상단
+======================================== */
+
+/* page · 원본 245행 */
+.page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    padding-top: 16px;
+    max-width: 760px;
+    margin-left: auto;
+    margin-right: auto;
+    background-color: #fff;
+    min-height: 100vh;
+}
+
+/* main · 원본 247행 */
+.main {
+    /* flex 자식의 콘텐츠 최소 너비가 화면을 밀어내지 않도록 제한 */
+    width: 100%;
+    min-width: 0;
+    max-width: 760px;
+    padding-top: 64px;
+}
+
+/* reportContainer · 원본 248행 */
+.reportContainer {
+    margin-left: auto;
+    margin-right: auto;
+    width: 100%;
+    max-width: 760px;
+    min-width: 0;
+}
+
+/* reportHeader · 원본 251행 */
+.reportHeader {
+    gap: 12px;
+    max-width: 760px;
+    width: 100%;
+    padding-left: 16px;
+    padding-right: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* reportTitleGroup · 원본 252행 */
+.reportTitleGroup {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+/* reportTitle · 원본 253행 */
+.reportTitle {
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 700;
+    color: #5777e9;
+}
+@media (min-width: 768px) {
+    .reportTitle {
+        font-size: 30px;
+        line-height: 36px;
+    }
+}
+
+/* reportSubtitle · 원본 256행 */
+.reportSubtitle {
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 700;
+    color: #5777e9;
+}
+@media (min-width: 768px) {
+    .reportSubtitle {
+        font-size: 24px;
+        line-height: 32px;
+    }
+}
+
+/* pdfHeaderActions · 원본 293행 */
+.pdfHeaderActions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+}
+
+/* pdfHeaderButton · 원본 294행 */
+.pdfHeaderButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    height: 48px;
+    padding: 0 16px;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    background-color: #f2f2f2;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+/* pdfHeaderError · 원본 296행 */
+.pdfHeaderError {
+    font-size: 12px;
+    line-height: 16px;
+    color: #dc2626;
+}
+
+/* ========================================
+   03. 통합 진로 프로파일
+======================================== */
+
+/* profileSection · 원본 307행 */
+.profileSection {
+    margin-top: 32px;
+    width: 100%;
+}
+
+/* profileHeading · 원본 308행 */
+.profileHeading {
+    width: 100%;
+    background-color: #bfdbfe;
+    padding-left: 16px;
+    padding-right: 16px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+}
+
+/* profileTitle · 원본 309행 */
+.profileTitle {
+    font-weight: 600;
+}
+
+/* profileContent · 원본 311행 */
+.profileContent {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 16px;
+    font-size: 14px;
+    line-height: 20px;
+    gap: 16px;
+}
+
+/* studentCard · 원본 312행 */
+.studentCard {
+    width: 100%;
+    background-color: #F2F4F6;
+    border-radius: 8px;
+    padding: 16px;
+    line-height: 1.5;
+}
+
+/* studentNameLabel · 원본 314행 */
+.studentNameLabel {
+    margin-right: 16px;
+}
+
+/* studentName · 원본 315행 */
+.studentName {
+    font-weight: 700;
+}
+
+/* studentNumberLabel · 원본 318행 */
+.studentNumberLabel {
+    margin-right: 16px;
+}
+
+/* studentNumber · 원본 319행 */
+.studentNumber {
+    font-weight: 700;
+}
+
+/* schoolLabel · 원본 324행 */
+.schoolLabel {
+    margin-right: 16px;
+}
+
+/* schoolName · 원본 325행 */
+.schoolName {
+    font-weight: 700;
+}
+
+/* regionLabel · 원본 328행 */
+.regionLabel {
+    margin-right: 16px;
+}
+
+/* regionName · 원본 329행 */
+.regionName {
+    font-weight: 700;
+}
+
+/* dateLabel · 원본 332행 */
+.dateLabel {
+    margin-right: 16px;
+}
+
+/* dateValue · 원본 333행 */
+.dateValue {
+    font-weight: 700;
+}
+
+/* profileTypeCard · 원본 336행 */
+.profileTypeCard {
+    width: 100%;
+    background-color: #F2F4F6;
+    border-radius: 8px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* profileGreeting · 원본 337행 */
+.profileGreeting {
+    font-size: 18px;
+    line-height: 28px;
+    font-weight: 700;
+}
+
+/* profileTypeText · 원본 338행 */
+.profileTypeText {
+    font-size: 18px;
+    line-height: 28px;
+    font-weight: 700;
+}
+
+/* profileTypeCode · 원본 339행 */
+.profileTypeCode {
+    color: #5777e9;
+}
+
+/* profileSummary · 원본 344행 */
+.profileSummary {
+    width: 100%;
+    background-color: #F2F4F6;
+    border-radius: 8px;
+    padding-top: 8px;
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+/* profileSummaryGrid · 원본 345행 */
+.profileSummaryGrid {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    column-gap: 16px;
+    line-height: 1.625;
+}
+
+/* interestLabel · 원본 346행 */
+.interestLabel {
+    color: #888D93;
+    font-weight: 600;
+}
+
+/* interestSummary · 원본 347행 */
+.interestSummary {
+    color: #414042;
+    overflow-wrap: break-word;
+}
+
+/* aptitudeLabel · 원본 351행 */
+.aptitudeLabel {
+    color: #888D93;
+    font-weight: 600;
+}
+
+/* aptitudeSummary · 원본 352행 */
+.aptitudeSummary {
+    color: #414042;
+    overflow-wrap: break-word;
+}
+
+/* valuesLabel · 원본 356행 */
+.valuesLabel {
+    color: #888D93;
+    font-weight: 600;
+}
+
+/* valuesSummary · 원본 357행 */
+.valuesSummary {
+    color: #414042;
+    overflow-wrap: break-word;
+}
+
+/* ========================================
+   04. 흥미·적성·가치관 프로파일
+======================================== */
+
+/* analysisSection · 원본 367행 */
+.analysisSection {
+    margin-top: 32px;
+    width: 100%;
+}
+
+/* analysisHeading · 원본 368행 */
+.analysisHeading {
+    width: 100%;
+    background-color: #bfdbfe;
+    padding-left: 16px;
+    padding-right: 16px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+}
+
+/* analysisTitle · 원본 369행 */
+.analysisTitle {
+    font-weight: 600;
+}
+
+/* ========================================
+   05. 흥미
+======================================== */
+
+/* interestSection · 원본 371행 */
+.interestSection {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 16px;
+}
+
+/* interestContent · 원본 372행 */
+.interestContent {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+/* interestTitle · 원본 373행 */
+.interestTitle {
+    font-size: 18px;
+    line-height: 28px;
+    font-weight: 700;
+    color: #5777e9;
+}
+
+/* interestChartCard · 원본 374행 */
+.interestChartCard {
+    min-width: 0;
+    width: 100%;
+    border-radius: 8px;
+    background-color: #F2F4F6;
+    margin-top: 16px;
+    padding: 16px;
+}
+
+/* interestChartHeading · 원본 375행 */
+.interestChartHeading {
+    font-weight: 700;
+}
+
+/* interestChartSubtitle · 원본 376행 */
+.interestChartSubtitle {
+    font-weight: 700;
+}
+
+/* interestChartEmpty · 원본 378행 */
+.interestChartEmpty {
+    font-size: 14px;
+    line-height: 20px;
+    color: #888D93;
+    text-align: center;
+    margin-top: 16px;
+}
+
+/* interestChartRow · 원본 380행 */
+.interestChartRow {
+    display: flex;
+    height: 160px;
+    align-items: flex-end;
+    justify-content: flex-start;
+    overflow-x: auto;
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+}
+.interestChartRow > :not([hidden]) ~ :not([hidden]) {
+    margin-left: 0px;
+}
+@media (min-width: 768px) {
+    .interestChartRow {
+        justify-content: center;
+    }
+}
+
+/* interestChartColumn · 원본 385행 */
+.interestChartColumn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 64px;
+    flex-shrink: 0;
+}
+
+/* interestChartTrack · 원본 386행 */
+.interestChartTrack {
+    width: 100%;
+    background-color: #f3f4f6;
+    height: 96px;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+/* interestChartValue · 원본 388행 */
+.interestChartValue {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 700;
+    color: #5777e9;
+}
+
+/* interestChartBar · 원본 391행 */
+.interestChartBar {
+    width: 48px;
+    border-radius: 4px;
+    margin-top: 8px;
+    background-image: linear-gradient(to bottom, #93c5fd, #bfdbfe);
+}
+
+/* interestChartLabel · 원본 399행 */
+.interestChartLabel {
+    margin-top: 8px;
+    font-size: 12px;
+    line-height: 16px;
+    color: #4b5563;
+    height: 32px;
+    text-align: center;
+}
+
+/* interestExpandArea · 원본 406행 */
+.interestExpandArea {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    margin-top: 16px;
+}
+
+/* interestExpandButton · 원본 411행 */
+.interestExpandButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    height: 40px;
+    padding: 0 16px;
+    border-radius: 9999px;
+    border: 1px solid #e5e7eb;
+    background-color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    border-width: 1px;
+    border-color: #D2D7DC;
+}
+
+/* interestDetailList · 원본 417행 */
+.interestDetailList {
+    margin-top: 16px;
+}
+.interestDetailList > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 8px;
+}
+
+/* interestDetailRow · 원본 422행 */
+.interestDetailRow {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: 12px;
+}
+
+/* interestDetailLabel · 원본 424행 */
+.interestDetailLabel {
+    width: 112px;
+    display: flex;
+    justify-content: flex-end;
+    font-size: 12px;
+    line-height: 16px;
+    color: #414042;
+}
+
+/* interestDetailBarArea · 원본 427행 */
+.interestDetailBarArea {
+    min-width: 0;
+    flex: 1 1 0%;
+    display: flex;
+    align-items: center;
+}
+
+/* interestDetailTrack · 원본 428행 */
+.interestDetailTrack {
+    width: 100%;
+    height: 12px;
+    background-color: #F2F4F6;
+    border-radius: 4px;
+    margin-right: 8px;
+}
+
+/* interestDetailBar · 원본 430행 */
+.interestDetailBar {
+    background-color: #60a5fa;
+    height: 12px;
+    border-radius: 4px;
+}
+
+/* interestDetailValue · 원본 439행 */
+.interestDetailValue {
+    flex-shrink: 0;
+    font-size: 12px;
+    line-height: 16px;
+    width: 24px;
+    text-align: right;
+    color: #888D93;
+}
+
+/* interestDetailEmpty · 원본 445행 */
+.interestDetailEmpty {
+    font-size: 14px;
+    line-height: 20px;
+    color: #6b7280;
+}
+
+/* interestHighestCard · 원본 448행 */
+.interestHighestCard {
+    width: 100%;
+    margin-top: 16px;
+    padding: 16px;
+    border-radius: 8px;
+    background-color: #f0f9ff;
+}
+
+/* interestHighestTitle · 원본 449행 */
+.interestHighestTitle {
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+/* interestHighestText · 원본 450행 */
+.interestHighestText {
+    font-size: 14px;
+    line-height: 20px;
+    margin-top: 8px;
+}
+
+/* interestMajorCard · 원본 458행 */
+.interestMajorCard {
+    width: 100%;
+    margin-top: 8px;
+    padding: 16px;
+    border-radius: 8px;
+    background-color: #f0f9ff;
+}
+
+/* interestMajorTitle · 원본 459행 */
+.interestMajorTitle {
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+/* interestMajorText · 원본 460행 */
+.interestMajorText {
+    font-size: 14px;
+    line-height: 20px;
+    margin-top: 8px;
+}
+
+/* interestTendencyCard · 원본 466행 */
+.interestTendencyCard {
+    width: 100%;
+    margin-top: 8px;
+    padding: 16px;
+    border-radius: 8px;
+    background-color: #f0f9ff;
+}
+
+/* interestTendencyTitle · 원본 467행 */
+.interestTendencyTitle {
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+/* interestTendencyText · 원본 468행 */
+.interestTendencyText {
+    font-size: 14px;
+    line-height: 20px;
+    margin-top: 8px;
+}
+
+/* interestTopCard · 원본 474행 */
+.interestTopCard {
+    width: 100%;
+    margin-top: 16px;
+    padding: 16px;
+    border-radius: 8px;
+    background-color: #e0f2fe;
+}
+
+/* interestTopTitle · 원본 475행 */
+.interestTopTitle {
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+/* interestTopHint · 원본 476행 */
+.interestTopHint {
+    color: #888D93;
+    font-size: 12px;
+    line-height: 16px;
+    margin-top: 4px;
+    margin-bottom: 16px;
+}
+
+/* interestTopText · 원본 477행 */
+.interestTopText {
+    font-size: 14px;
+    line-height: 20px;
+}
+
+/* interestTopItem · 원본 481행 */
+.interestTopItem {
+    font-size: 14px;
+    line-height: 20px;
+    margin-top: 8px;
+}
+
+/* interestTopItemName · 원본 482행 */
+.interestTopItemName {
+    font-weight: 600;
+}
+
+/* ========================================
+   06. 적성
+======================================== */
+
+/* aptitudeSection · 원본 491행 */
+.aptitudeSection {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 16px;
+}
+
+/* aptitudeContent · 원본 492행 */
+.aptitudeContent {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+/* aptitudeTitle · 원본 493행 */
+.aptitudeTitle {
+    font-size: 18px;
+    line-height: 28px;
+    font-weight: 700;
+    color: #22c55e;
+}
+
+/* aptitudeChartCard · 원본 494행 */
+.aptitudeChartCard {
+    min-width: 0;
+    width: 100%;
+    border-radius: 8px;
+    background-color: #F2F4F6;
+    margin-top: 16px;
+    padding: 16px;
+}
+
+/* aptitudeChartHeading · 원본 495행 */
+.aptitudeChartHeading {
+    font-weight: 700;
+}
+
+/* aptitudeChartSubtitle · 원본 496행 */
+.aptitudeChartSubtitle {
+    font-weight: 700;
+}
+
+/* aptitudeChartEmpty · 원본 498행 */
+.aptitudeChartEmpty {
+    font-size: 14px;
+    line-height: 20px;
+    color: #888D93;
+    text-align: center;
+    margin-top: 16px;
+}
+
+/* aptitudeChartRow · 원본 500행 */
+.aptitudeChartRow {
+    display: flex;
+    height: 160px;
+    align-items: flex-end;
+    justify-content: flex-start;
+    overflow-x: auto;
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+}
+.aptitudeChartRow > :not([hidden]) ~ :not([hidden]) {
+    margin-left: 0px;
+}
+@media (min-width: 768px) {
+    .aptitudeChartRow {
+        justify-content: center;
+    }
+}
+
+/* aptitudeChartColumn · 원본 505행 */
+.aptitudeChartColumn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 64px;
+    flex-shrink: 0;
+}
+
+/* aptitudeChartTrack · 원본 506행 */
+.aptitudeChartTrack {
+    width: 100%;
+    background-color: #f3f4f6;
+    height: 96px;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+/* aptitudeChartValue · 원본 508행 */
+.aptitudeChartValue {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 700;
+    color: #22c55e;
+}
+
+/* aptitudeChartBar · 원본 511행 */
+.aptitudeChartBar {
+    width: 48px;
+    border-radius: 4px;
+    margin-top: 8px;
+    background-image: linear-gradient(to bottom, #86efac, #bbf7d0);
+}
+
+/* aptitudeChartLabel · 원본 519행 */
+.aptitudeChartLabel {
+    margin-top: 8px;
+    font-size: 12px;
+    line-height: 16px;
+    color: #4b5563;
+    height: 32px;
+    text-align: center;
+}
+
+/* aptitudeExpandArea · 원본 526행 */
+.aptitudeExpandArea {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    margin-top: 16px;
+}
+
+/* aptitudeExpandButton · 원본 531행 */
+.aptitudeExpandButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    height: 40px;
+    padding: 0 16px;
+    border-radius: 9999px;
+    border: 1px solid #e5e7eb;
+    background-color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    border-width: 1px;
+    border-color: #D2D7DC;
+}
+
+/* aptitudeDetailList · 원본 537행 */
+.aptitudeDetailList {
+    margin-top: 16px;
+}
+.aptitudeDetailList > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 8px;
+}
+
+/* aptitudeDetailRow · 원본 542행 */
+.aptitudeDetailRow {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: 12px;
+}
+
+/* aptitudeDetailLabel · 원본 544행 */
+.aptitudeDetailLabel {
+    width: 112px;
+    display: flex;
+    justify-content: flex-end;
+    font-size: 12px;
+    line-height: 16px;
+    color: #414042;
+}
+
+/* aptitudeDetailBarArea · 원본 547행 */
+.aptitudeDetailBarArea {
+    min-width: 0;
+    flex: 1 1 0%;
+    display: flex;
+    align-items: center;
+}
+
+/* aptitudeDetailTrack · 원본 548행 */
+.aptitudeDetailTrack {
+    width: 100%;
+    height: 12px;
+    background-color: #F2F4F6;
+    border-radius: 4px;
+    margin-right: 8px;
+}
+
+/* aptitudeDetailBar · 원본 550행 */
+.aptitudeDetailBar {
+    background-color: #4ade80;
+    height: 12px;
+    border-radius: 4px;
+}
+
+/* aptitudeDetailValue · 원본 559행 */
+.aptitudeDetailValue {
+    flex-shrink: 0;
+    font-size: 12px;
+    line-height: 16px;
+    width: 24px;
+    text-align: right;
+    color: #888D93;
+}
+
+/* aptitudeDetailEmpty · 원본 565행 */
+.aptitudeDetailEmpty {
+    font-size: 14px;
+    line-height: 20px;
+    color: #6b7280;
+}
+
+/* aptitudeHighestCard · 원본 568행 */
+.aptitudeHighestCard {
+    width: 100%;
+    margin-top: 16px;
+    padding: 16px;
+    border-radius: 8px;
+    background-color: #f0fdf4;
+}
+
+/* aptitudeHighestTitle · 원본 569행 */
+.aptitudeHighestTitle {
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+/* aptitudeHighestText · 원본 570행 */
+.aptitudeHighestText {
+    font-size: 14px;
+    line-height: 20px;
+    margin-top: 8px;
+}
+
+/* aptitudeMajorCard · 원본 578행 */
+.aptitudeMajorCard {
+    width: 100%;
+    margin-top: 8px;
+    padding: 16px;
+    border-radius: 8px;
+    background-color: #f0fdf4;
+}
+
+/* aptitudeMajorTitle · 원본 579행 */
+.aptitudeMajorTitle {
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+/* aptitudeMajorText · 원본 580행 */
+.aptitudeMajorText {
+    font-size: 14px;
+    line-height: 20px;
+    margin-top: 8px;
+}
+
+/* aptitudeTendencyCard · 원본 586행 */
+.aptitudeTendencyCard {
+    width: 100%;
+    margin-top: 8px;
+    padding: 16px;
+    border-radius: 8px;
+    background-color: #f0fdf4;
+}
+
+/* aptitudeTendencyTitle · 원본 587행 */
+.aptitudeTendencyTitle {
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+/* aptitudeTendencyText · 원본 588행 */
+.aptitudeTendencyText {
+    font-size: 14px;
+    line-height: 20px;
+    margin-top: 8px;
+}
+
+/* aptitudeSubjectCard · 원본 594행 */
+.aptitudeSubjectCard {
+    width: 100%;
+    margin-top: 8px;
+    padding: 16px;
+    border-radius: 8px;
+    background-color: #f0fdf4;
+}
+
+/* aptitudeSubjectTitle · 원본 595행 */
+.aptitudeSubjectTitle {
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+/* aptitudeSubjectList · 원본 596행 */
+.aptitudeSubjectList {
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 20px;
+    list-style-type: disc;
+    padding-left: 20px;
+}
+.aptitudeSubjectList > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 4px;
+}
+
+/* aptitudeSubjectFirst · 원본 598행 */
+.aptitudeSubjectFirst {
+    font-weight: 600;
+}
+
+/* aptitudeSubjectSecond · 원본 601행 */
+.aptitudeSubjectSecond {
+    font-weight: 600;
+}
+
+/* aptitudeSubjectThird · 원본 604행 */
+.aptitudeSubjectThird {
+    font-weight: 600;
+}
+
+/* aptitudeTopCard · 원본 608행 */
+.aptitudeTopCard {
+    width: 100%;
+    margin-top: 16px;
+    padding: 16px;
+    border-radius: 8px;
+    background-color: #dcfce7;
+}
+
+/* aptitudeTopTitle · 원본 609행 */
+.aptitudeTopTitle {
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+/* aptitudeTopHint · 원본 610행 */
+.aptitudeTopHint {
+    color: #888D93;
+    font-size: 12px;
+    line-height: 16px;
+    margin-top: 4px;
+    margin-bottom: 16px;
+}
+
+/* aptitudeTopText · 원본 611행 */
+.aptitudeTopText {
+    font-size: 14px;
+    line-height: 20px;
+}
+
+/* aptitudeTopItem · 원본 615행 */
+.aptitudeTopItem {
+    font-size: 14px;
+    line-height: 20px;
+    margin-top: 8px;
+}
+
+/* aptitudeTopItemName · 원본 616행 */
+.aptitudeTopItemName {
+    font-weight: 600;
+}
+
+/* ========================================
+   07. 가치관
+======================================== */
+
+/* valuesSection · 원본 626행 */
+.valuesSection {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 16px;
+}
+
+/* valuesContent · 원본 627행 */
+.valuesContent {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+/* valuesTitle · 원본 628행 */
+.valuesTitle {
+    font-size: 18px;
+    line-height: 28px;
+    font-weight: 700;
+    color: #f97316;
+}
+
+/* valuesChartCard · 원본 629행 */
+.valuesChartCard {
+    min-width: 0;
+    width: 100%;
+    border-radius: 8px;
+    background-color: #F2F4F6;
+    margin-top: 16px;
+    padding: 16px;
+}
+
+/* valuesChartHeading · 원본 630행 */
+.valuesChartHeading {
+    font-weight: 700;
+}
+
+/* valuesChartSubtitle · 원본 631행 */
+.valuesChartSubtitle {
+    font-weight: 700;
+}
+
+/* valuesChartEmpty · 원본 633행 */
+.valuesChartEmpty {
+    font-size: 14px;
+    line-height: 20px;
+    color: #888D93;
+    text-align: center;
+    margin-top: 16px;
+}
+
+/* valuesChartRow · 원본 635행 */
+.valuesChartRow {
+    display: flex;
+    height: 160px;
+    align-items: flex-end;
+    justify-content: flex-start;
+    overflow-x: auto;
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+}
+.valuesChartRow > :not([hidden]) ~ :not([hidden]) {
+    margin-left: 0px;
+}
+@media (min-width: 768px) {
+    .valuesChartRow {
+        justify-content: center;
+    }
+}
+
+/* valuesChartColumn · 원본 640행 */
+.valuesChartColumn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 64px;
+    flex-shrink: 0;
+}
+
+/* valuesChartTrack · 원본 641행 */
+.valuesChartTrack {
+    width: 100%;
+    background-color: #f3f4f6;
+    height: 96px;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+/* valuesChartValue · 원본 643행 */
+.valuesChartValue {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 700;
+    color: #f97316;
+}
+
+/* valuesChartBar · 원본 646행 */
+.valuesChartBar {
+    width: 48px;
+    border-radius: 4px;
+    margin-top: 8px;
+    background-image: linear-gradient(to bottom, #fdba74, #fed7aa);
+}
+
+/* valuesChartLabel · 원본 654행 */
+.valuesChartLabel {
+    margin-top: 8px;
+    font-size: 12px;
+    line-height: 16px;
+    color: #4b5563;
+    height: 32px;
+    text-align: center;
+}
+
+/* valuesExpandArea · 원본 661행 */
+.valuesExpandArea {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    margin-top: 16px;
+}
+
+/* valuesExpandButton · 원본 666행 */
+.valuesExpandButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    height: 40px;
+    padding: 0 16px;
+    border-radius: 9999px;
+    border: 1px solid #e5e7eb;
+    background-color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    border-width: 1px;
+    border-color: #D2D7DC;
+}
+
+/* valuesDetailList · 원본 672행 */
+.valuesDetailList {
+    margin-top: 16px;
+}
+.valuesDetailList > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 8px;
+}
+
+/* valuesDetailRow · 원본 677행 */
+.valuesDetailRow {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: 12px;
+}
+
+/* valuesDetailLabel · 원본 679행 */
+.valuesDetailLabel {
+    width: 112px;
+    display: flex;
+    justify-content: flex-end;
+    font-size: 12px;
+    line-height: 16px;
+    color: #414042;
+}
+
+/* valuesDetailBarArea · 원본 682행 */
+.valuesDetailBarArea {
+    min-width: 0;
+    flex: 1 1 0%;
+    display: flex;
+    align-items: center;
+}
+
+/* valuesDetailTrack · 원본 683행 */
+.valuesDetailTrack {
+    width: 100%;
+    height: 12px;
+    background-color: #F2F4F6;
+    border-radius: 4px;
+    margin-right: 8px;
+}
+
+/* valuesDetailBar · 원본 685행 */
+.valuesDetailBar {
+    background-color: #fb923c;
+    height: 12px;
+    border-radius: 4px;
+}
+
+/* valuesDetailValue · 원본 694행 */
+.valuesDetailValue {
+    flex-shrink: 0;
+    font-size: 12px;
+    line-height: 16px;
+    width: 24px;
+    text-align: right;
+    color: #888D93;
+}
+
+/* valuesDetailEmpty · 원본 700행 */
+.valuesDetailEmpty {
+    font-size: 14px;
+    line-height: 20px;
+    color: #6b7280;
+}
+
+/* valuesHighestCard · 원본 703행 */
+.valuesHighestCard {
+    width: 100%;
+    margin-top: 16px;
+    padding: 16px;
+    border-radius: 8px;
+    background-color: #fff7ed;
+}
+
+/* valuesHighestTitle · 원본 704행 */
+.valuesHighestTitle {
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+/* valuesHighestText · 원본 705행 */
+.valuesHighestText {
+    font-size: 14px;
+    line-height: 20px;
+    margin-top: 8px;
+}
+
+/* valuesMajorCard · 원본 713행 */
+.valuesMajorCard {
+    width: 100%;
+    margin-top: 8px;
+    padding: 16px;
+    border-radius: 8px;
+    background-color: #fff7ed;
+}
+
+/* valuesMajorTitle · 원본 714행 */
+.valuesMajorTitle {
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+/* valuesMajorText · 원본 715행 */
+.valuesMajorText {
+    font-size: 14px;
+    line-height: 20px;
+    margin-top: 8px;
+}
+
+/* valuesTendencyCard · 원본 721행 */
+.valuesTendencyCard {
+    width: 100%;
+    margin-top: 8px;
+    padding: 16px;
+    border-radius: 8px;
+    background-color: #fff7ed;
+}
+
+/* valuesTendencyTitle · 원본 722행 */
+.valuesTendencyTitle {
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+/* valuesTendencyText · 원본 723행 */
+.valuesTendencyText {
+    font-size: 14px;
+    line-height: 20px;
+    margin-top: 8px;
+}
+
+/* valuesTopCard · 원본 729행 */
+.valuesTopCard {
+    width: 100%;
+    margin-top: 16px;
+    padding: 16px;
+    border-radius: 8px;
+    background-color: #ffedd5;
+}
+
+/* valuesTopTitle · 원본 730행 */
+.valuesTopTitle {
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+/* valuesTopHint · 원본 731행 */
+.valuesTopHint {
+    color: #888D93;
+    font-size: 12px;
+    line-height: 16px;
+    margin-top: 4px;
+    margin-bottom: 16px;
+}
+
+/* valuesTopText · 원본 732행 */
+.valuesTopText {
+    font-size: 14px;
+    line-height: 20px;
+}
+
+/* valuesTopItem · 원본 736행 */
+.valuesTopItem {
+    font-size: 14px;
+    line-height: 20px;
+    margin-top: 8px;
+}
+
+/* valuesTopItemName · 원본 737행 */
+.valuesTopItemName {
+    font-weight: 600;
+}
+
+/* ========================================
+   08. 최종 유형 및 추천 직업
+======================================== */
+
+/* finalSection · 원본 749행 */
+.finalSection {
+    margin-top: 32px;
+    width: 100%;
+}
+
+/* finalHeading · 원본 750행 */
+.finalHeading {
+    width: 100%;
+    background-color: #bfdbfe;
+    padding-left: 16px;
+    padding-right: 16px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+}
+
+/* finalTitle · 원본 751행 */
+.finalTitle {
+    font-weight: 600;
+}
+
+/* finalContent · 원본 753행 */
+.finalContent {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    align-items: center;
+    padding: 16px;
+}
+
+/* radarArea · 원본 754행 */
+.radarArea {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+}
+
+/* finalTypeCard · 원본 767행 */
+.finalTypeCard {
+    width: 100%;
+    background-color: #F2F4F6;
+    border-radius: 8px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* finalGreeting · 원본 768행 */
+.finalGreeting {
+    font-size: 18px;
+    line-height: 28px;
+    font-weight: 700;
+}
+
+/* finalTypeText · 원본 769행 */
+.finalTypeText {
+    font-size: 18px;
+    line-height: 28px;
+    font-weight: 700;
+}
+
+/* finalTypeCode · 원본 770행 */
+.finalTypeCode {
+    color: #5777e9;
+}
+
+/* finalFeature · 원본 775행 */
+.finalFeature {
+    margin-top: 8px;
+}
+
+/* finalDetailsCard · 원본 777행 */
+.finalDetailsCard {
+    width: 100%;
+    background-color: #F2F4F6;
+    border-radius: 8px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+/* finalDetailsList · 원본 778행 */
+.finalDetailsList {
+    color: #414042;
+    line-height: 1.625;
+}
+.finalDetailsList > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 8px;
+}
+
+/* finalDetailName · 원본 782행 */
+.finalDetailName {
+    font-weight: 700;
+    color: #111827;
+}
+
+/* jobsCard · 원본 793행 */
+.jobsCard {
+    width: 100%;
+    background-color: #DEEAF6;
+    border-radius: 8px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+/* jobsTitle · 원본 794행 */
+.jobsTitle {
+    font-weight: 700;
+}
+
+/* jobsList · 원본 796행 */
+.jobsList {
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* jobTag · 원본 802행 */
+.jobTag {
+    padding-left: 12px;
+    padding-right: 12px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    background-color: #F3F4F6;
+    color: #374151;
+    font-size: 12px;
+    border-radius: 9999px;
+}
+
+/* jobsEmpty · 원본 808행 */
+.jobsEmpty {
+    margin-top: 8px;
+}
+
+/* disclaimer · 원본 811행 */
+.disclaimer {
+    color: #F5A623;
+    margin-top: 24px;
+    font-size: 14px;
+    line-height: 20px;
+    text-align: center;
+    font-weight: 600;
+}
+
+/* ========================================
+   09. PDF 및 홈 버튼
+======================================== */
+
+/* bottomActions · 원본 820행 */
+.bottomActions {
+    margin-top: 32px;
+    margin-bottom: 32px;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 8px;
+    padding: 16px;
+}
+
+/* pdfBottomActions · 원본 856행 */
+.pdfBottomActions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+}
+
+/* pdfBottomButton · 원본 857행 */
+.pdfBottomButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    height: 48px;
+    padding: 0 16px;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    background-color: #ff7700;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    color: #fff;
+    width: 100%;
+}
+
+/* pdfBottomError · 원본 859행 */
+.pdfBottomError {
+    font-size: 12px;
+    line-height: 16px;
+    color: #dc2626;
+}
+
+/* homeButton · 원본 867행 */
+.homeButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    height: 62px;
+    padding: 0 16px;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    background-color: #f2f2f2;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    width: 100%;
+}
+
+/* 결과 버튼 상태 */
+.pdfHeaderButton:hover,
+.homeButton:hover {
+    background-color: #e5e7eb;
+}
+.pdfBottomButton:hover {
+    background-color: #e66b00;
+}
+.pdfBottomButton:disabled {
+    background-color: #d2d7dc;
+}
+
+/* ========================================
+   10. 모바일 결과 보고서 (600px 이하)
+   데스크톱 디자인은 유지하고 작은 화면에서만 재배치합니다.
+======================================== */
+@media (max-width: 600px) {
+
+    /* 보고서 제목과 PDF 버튼: 한 줄 강제 해제 */
+    .reportHeader {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    /* PDF 버튼: 제목 아래 전체 너비 */
+    .pdfHeaderActions {
+        align-items: stretch;
+    }
+    .pdfHeaderButton {
+        width: 100%;
+        height: auto;
+    }
+
+    /* 긴 PDF 오류 메시지 및 추천 직업 줄바꿈 */
+    .pdfHeaderError,
+    .pdfBottomError,
+    .jobTag {
+        min-width: 0;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+
+    /* 상세 점수: 항목명과 그래프가 함께 축소되도록 설정 */
+    .interestDetailLabel,
+    .aptitudeDetailLabel,
+    .valuesDetailLabel {
+        width: 88px;
+        flex-shrink: 0;
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+    /* 좁은 화면에서 카드 내부 여백 확보 */
+    .interestChartCard,
+    .aptitudeChartCard,
+    .valuesChartCard {
+        padding: 12px;
+    }
+}
