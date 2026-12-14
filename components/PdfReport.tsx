@@ -16,15 +16,31 @@ import { FINAL_TYPE_DATA } from 'public/data'
 import LogoWhite from 'public/LogoWhite.png'
 import LogoColor from 'public/LogoColor.png'
 
+
 try {
-  const origin = typeof window !== 'undefined' ? window.location.origin : ''
-  const PRETENDARD_URL = origin ? `${origin}/fonts/Pretendard-Regular.otf` : '/fonts/Pretendard-Regular.otf'
-  const PRETENDARD_B_URL = origin ? `${origin}/fonts/Pretendard-Bold.otf` : '/fonts/Pretendard-Bold.otf'
-  Font.register({ family: 'Pretendard', src: PRETENDARD_URL })
-  Font.register({ family: 'Pretendard-Bold', src: PRETENDARD_B_URL })
+  const origin =
+    typeof window !== 'undefined'
+      ? window.location.origin
+      : ''
+
+  const basePath =
+    process.env.NODE_ENV === 'production'
+      ? '/C-finder'
+      : ''
+
+  Font.register({
+    family: 'Pretendard',
+    src: `${origin}${basePath}/fonts/Pretendard-Regular.otf`
+  })
+
+  Font.register({
+    family: 'Pretendard-Bold',
+    src: `${origin}${basePath}/fonts/Pretendard-Bold.otf`
+  })
 } catch (e) {
   console.error('[PDF] Font register failed', e)
 }
+
 
 export type SubAgg = { subFactor: string; total: number; count: number; avg: number }
 export type OrderedDetail = { code: 'R' | 'I' | 'A' | 'S' | 'E' | 'C'; total: number; high: number }

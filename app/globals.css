@@ -27,12 +27,12 @@ body {
 /* 03. 기본 글꼴 (PDF는 별도 Font.register 사용) */
 @font-face {
     font-family: Pretendard;
-    src: url('/fonts/Pretendard-Regular.otf');
+    src: url('../public/fonts/Pretendard-Regular.otf');
     font-weight: 400;
 }
 @font-face {
     font-family: Pretendard;
-    src: url('/fonts/Pretendard-Bold.otf');
+    src: url('../public/fonts/Pretendard-Bold.otf');
     font-weight: 600 900;
 }
 
