@@ -1,0 +1,286 @@
+'use client'
+
+import { FormEvent, useState } from 'react'
+import styles from './page.module.css'
+import { postStudentEntry, getStudentEntryErrorMessage } from '../../../lib/api/client'
+import type {
+  StudentEnterRequest,
+  StudentEnterResponse,
+  StudentEntryFieldErrors,
+} from '../../../lib/assessment/types'
+import { clearStudentEntrySession, saveStudentEntrySession } from '../../../lib/assessment/storage'
+import { validateStudentEntry } from '../../../lib/assessment/validation'
+
+type FormState = {
+  accessCode: string
+  grade: string
+  classNumber: string
+  studentNumber: string
+}
+
+const initialForm: FormState = {
+  accessCode: '',
+  grade: '',
+  classNumber: '',
+  studentNumber: '',
+}
+
+function schoolTypeLabel(value: string) {
+  if (value === 'MIDDLE') return '중학생'
+  if (value === 'HIGH') return '고등학생'
+  return value
+}
+
+function formatDate(value: string) {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return value
+
+  return new Intl.DateTimeFormat('ko-KR', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(date)
+}
+
+export default function StudentEntryPage() {
+  const [form, setForm] = useState<FormState>(initialForm)
+  const [fieldErrors, setFieldErrors] = useState<StudentEntryFieldErrors>({})
+  const [errorMessage, setErrorMessage] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [result, setResult] = useState<StudentEnterResponse | null>(null)
+
+  function updateField<K extends keyof FormState>(key: K, value: FormState[K]) {
+    setForm(current => ({ ...current, [key]: value }))
+    setFieldErrors(current => ({ ...current, [key]: undefined }))
+    setErrorMessage('')
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setErrorMessage('')
+
+    const validation = validateStudentEntry(form)
+    setFieldErrors(validation.errors)
+
+    if (!validation.value) return
+
+    setIsSubmitting(true)
+    try {
+      const response = await postStudentEntry(validation.value as StudentEnterRequest)
+      saveStudentEntrySession(response)
+      setResult(response)
+    } catch (error) {
+      setErrorMessage(getStudentEntryErrorMessage(error))
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  function handleReset() {
+    clearStudentEntrySession()
+    setResult(null)
+    setForm(initialForm)
+    setFieldErrors({})
+    setErrorMessage('')
+  }
+
+  return (
+    <main className={styles.page}>
+      <section className={styles.card} aria-labelledby="page-title">
+        <header className={styles.header}>
+          <div className={styles.brand} aria-label="C-Finder">
+            <span className={styles.brandMark}>C</span>
+            <span className={styles.brandName}>C-Finder</span>
+          </div>
+          <span className={styles.eyebrow}>CAREER DISCOVERY</span>
+          <h1 id="page-title" className={styles.title}>
+            {result ? '인증이 완료되었습니다' : '진단검사 시작하기'}
+          </h1>
+          <p className={styles.description}>
+            {result
+              ? '학생 정보가 확인되었습니다. 아래 내용을 확인해 주세요.'
+              : '학교에서 안내받은 인증코드와 학생 정보를 입력해 주세요.'}
+          </p>
+        </header>
+
+        {result ? (
+          <div className={styles.successPanel} role="status" aria-live="polite">
+            <div className={styles.successIcon} aria-hidden="true">✓</div>
+            <h2 className={styles.successTitle}>학생 인증 성공</h2>
+            <p className={styles.successDescription}>
+              검사 이용 권한이 확인되었고, 검사 세션이 발급되었습니다.
+            </p>
+
+            <dl className={styles.detailList}>
+              <div className={styles.detailRow}>
+                <dt>학교</dt>
+                <dd>{result.schoolName}</dd>
+              </div>
+              <div className={styles.detailRow}>
+                <dt>검사 대상</dt>
+                <dd>{schoolTypeLabel(result.schoolType)}</dd>
+              </div>
+              <div className={styles.detailRow}>
+                <dt>학년도</dt>
+                <dd>{result.academicYear}학년도</dd>
+              </div>
+              <div className={styles.detailRow}>
+                <dt>학생 정보</dt>
+                <dd>{result.grade}학년 {result.classNumber}반 {result.studentNumber}번</dd>
+              </div>
+              <div className={styles.detailRow}>
+                <dt>검사 문항</dt>
+                <dd>{result.questionCount}문항</dd>
+              </div>
+              <div className={styles.detailRow}>
+                <dt>세션 만료</dt>
+                <dd>{formatDate(result.expiresAt)}</dd>
+              </div>
+            </dl>
+
+            <div className={styles.nextStepNotice}>
+              <strong>다음 단계</strong>
+              <span>
+                현재는 학생 인증과 세션 발급까지 연결되어 있습니다.
+                실제 검사 문항 화면 연결은 다음 개발 단계에서 진행합니다.
+              </span>
+            </div>
+
+            <button type="button" className={styles.secondaryButton} onClick={handleReset}>
+              다른 학생 정보로 다시 인증하기
+            </button>
+          </div>
+        ) : (
+          <form className={styles.form} onSubmit={handleSubmit} noValidate>
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor="accessCode">
+                학교 인증코드 <span className={styles.required}>필수</span>
+              </label>
+              <input
+                id="accessCode"
+                name="accessCode"
+                className={`${styles.input} ${fieldErrors.accessCode ? styles.inputError : ''}`}
+                type="text"
+                value={form.accessCode}
+                onChange={event => updateField('accessCode', event.target.value)}
+                placeholder="학교에서 안내받은 인증코드를 입력해 주세요"
+                autoComplete="off"
+                autoCapitalize="characters"
+                spellCheck={false}
+                maxLength={128}
+                aria-invalid={Boolean(fieldErrors.accessCode)}
+                aria-describedby={fieldErrors.accessCode ? 'accessCode-error' : 'accessCode-help'}
+                disabled={isSubmitting}
+              />
+              {fieldErrors.accessCode ? (
+                <p id="accessCode-error" className={styles.fieldError}>{fieldErrors.accessCode}</p>
+              ) : (
+                <p id="accessCode-help" className={styles.helperText}>
+                  인증코드는 학교에서 전달받은 내용을 그대로 입력해 주세요.
+                </p>
+              )}
+            </div>
+
+            <div className={styles.studentFields}>
+              <div className={styles.field}>
+                <label className={styles.label} htmlFor="grade">
+                  학년 <span className={styles.required}>필수</span>
+                </label>
+                <select
+                  id="grade"
+                  name="grade"
+                  className={`${styles.input} ${styles.select} ${fieldErrors.grade ? styles.inputError : ''}`}
+                  value={form.grade}
+                  onChange={event => updateField('grade', event.target.value)}
+                  aria-invalid={Boolean(fieldErrors.grade)}
+                  aria-describedby={fieldErrors.grade ? 'grade-error' : undefined}
+                  disabled={isSubmitting}
+                >
+                  <option value="">학년 선택</option>
+                  <option value="1">1학년</option>
+                  <option value="2">2학년</option>
+                  <option value="3">3학년</option>
+                </select>
+                {fieldErrors.grade && <p id="grade-error" className={styles.fieldError}>{fieldErrors.grade}</p>}
+              </div>
+
+              <div className={styles.field}>
+                <label className={styles.label} htmlFor="classNumber">
+                  반 <span className={styles.required}>필수</span>
+                </label>
+                <input
+                  id="classNumber"
+                  name="classNumber"
+                  className={`${styles.input} ${fieldErrors.classNumber ? styles.inputError : ''}`}
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  maxLength={3}
+                  value={form.classNumber}
+                  onChange={event => updateField('classNumber', event.target.value)}
+                  placeholder="예: 1"
+                  aria-invalid={Boolean(fieldErrors.classNumber)}
+                  aria-describedby={fieldErrors.classNumber ? 'classNumber-error' : undefined}
+                  disabled={isSubmitting}
+                />
+                {fieldErrors.classNumber && <p id="classNumber-error" className={styles.fieldError}>{fieldErrors.classNumber}</p>}
+              </div>
+
+              <div className={styles.field}>
+                <label className={styles.label} htmlFor="studentNumber">
+                  번호 <span className={styles.required}>필수</span>
+                </label>
+                <input
+                  id="studentNumber"
+                  name="studentNumber"
+                  className={`${styles.input} ${fieldErrors.studentNumber ? styles.inputError : ''}`}
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  maxLength={3}
+                  value={form.studentNumber}
+                  onChange={event => updateField('studentNumber', event.target.value)}
+                  placeholder="예: 1"
+                  aria-invalid={Boolean(fieldErrors.studentNumber)}
+                  aria-describedby={fieldErrors.studentNumber ? 'studentNumber-error' : undefined}
+                  disabled={isSubmitting}
+                />
+                {fieldErrors.studentNumber && <p id="studentNumber-error" className={styles.fieldError}>{fieldErrors.studentNumber}</p>}
+              </div>
+            </div>
+
+            {errorMessage && (
+              <div className={styles.errorBanner} role="alert">
+                <strong>인증할 수 없습니다.</strong>
+                <span>{errorMessage}</span>
+              </div>
+            )}
+
+            <button className={styles.submitButton} type="submit" disabled={isSubmitting}>
+              {isSubmitting ? (
+                <>
+                  <span className={styles.spinner} aria-hidden="true" />
+                  인증 정보를 확인하고 있습니다
+                </>
+              ) : (
+                '학생 정보 인증하기'
+              )}
+            </button>
+
+            <p className={styles.privacyNote}>
+              입력한 학년·반·번호는 검사 대상 확인에 사용됩니다.
+              학생 이름이나 전화번호는 이 화면에서 입력하지 않습니다.
+            </p>
+          </form>
+        )}
+
+        <footer className={styles.footer}>
+          <span>문제가 있나요?</span>
+          <span>학교 담당 선생님께 인증 정보를 확인해 주세요.</span>
+        </footer>
+      </section>
+    </main>
+  )
+}
