@@ -48,6 +48,11 @@ WHERE ss.token_hash = ?1
   AND v.status IN ('PUBLISHED', 'RETIRED')
   AND f.school_type = s.school_type
   AND se.withdrawn_at IS NULL
+  AND (se.self_registered=0 OR EXISTS (
+    SELECT 1 FROM contract_self_registration_rules r
+    WHERE r.entitlement_id=e.id AND r.class_id=cl.id
+      AND se.student_number<=r.max_student_number
+  ))
   AND cl.status = 'ACTIVE'
   AND s.status = 'ACTIVE'
   AND c.status = 'ACTIVE'

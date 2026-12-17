@@ -1,3 +1,4 @@
+import { trySelfRegister } from "./self-registration.js";
 // LOCAL MVP only. Shared school code is NOT proof of student identity.
 const encoder = new TextEncoder();
 const hex = bytes => Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, "0")).join("");
@@ -31,7 +32,7 @@ JOIN student_enrollments se ON se.class_id=cl.id
 JOIN contract_entitlements e ON e.contract_id=c.id
 JOIN assessment_forms f ON f.id=e.assessment_form_id AND f.school_type=s.school_type
 JOIN assessment_versions v ON v.form_id=f.id AND v.status='PUBLISHED'
-LEFT JOIN contract_class_allocations ca ON ca.entitlement_id=e.id AND ca.class_id=cl.id
+LEFT JOIN contract_class_allocations ca ON ca.entitlement_id=e.id AND ca.class_id=cl.id AND e.allocation_mode='CLASS_ALLOCATED'
 LEFT JOIN assessments a ON a.student_enrollment_id=se.id AND a.entitlement_id=e.id AND a.attempt_number=1
 WHERE ac.code_hash=?1 AND cl.grade=?2 AND cl.class_number=?3 AND se.student_number=?4
   AND ac.status='ACTIVE' AND ac.revoked_at IS NULL AND ac.valid_from<=?5 AND ?5<ac.valid_until
@@ -39,6 +40,11 @@ WHERE ac.code_hash=?1 AND cl.grade=?2 AND cl.class_number=?3 AND se.student_numb
   AND e.starts_at<=?5 AND ?5<e.ends_at
   AND s.status='ACTIVE' AND cl.status='ACTIVE'
   AND se.enrolled_at<=?5 AND se.withdrawn_at IS NULL
+  AND (se.self_registered=0 OR EXISTS (
+    SELECT 1 FROM contract_self_registration_rules r
+    WHERE r.entitlement_id=e.id AND r.class_id=cl.id
+      AND se.student_number<=r.max_student_number
+  ))
 `;
 const eligible = `remaining>0
   AND (allocation_mode='SCHOOL_POOL' OR (allocation_mode='CLASS_ALLOCATED' AND class_remaining>0))
@@ -70,7 +76,11 @@ export async function enterStudent(request, env) {
   const expiresAt = new Date(now.getTime() + 2 * 60 * 60 * 1000).toISOString();
   const hash = await codeHash(accessCode, env.ACCESS_CODE_SECRET);
   const args = [hash, grade, classNumber, studentNumber, nowIso];
-  const { results: rows } = await env.DB.prepare(candidate + " LIMIT 2").bind(...args).all();
+  let { results: rows } = await env.DB.prepare(candidate + " LIMIT 2").bind(...args).all();
+  if (rows.length === 0) {
+    await trySelfRegister(env.DB, args);
+    ({ results: rows } = await env.DB.prepare(candidate + " LIMIT 2").bind(...args).all());
+  }
   if (rows.length === 0) return fail("ENTRY_NOT_ALLOWED", 403);
   if (rows.length !== 1) return fail("AMBIGUOUS_CONFIGURATION", 409);
   const row = rows[0];
