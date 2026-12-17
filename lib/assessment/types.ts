@@ -31,6 +31,7 @@ export type StudentEntrySession = Omit<StudentEnterResponse, 'ok'>
 
 export type StudentSessionResponse = {
   ok: true
+  status?: 'IN_PROGRESS' | 'COMPLETED'
   assessmentId: string
   versionId: string
   schoolType: SchoolType
@@ -93,4 +94,21 @@ export type SaveAssessmentDraftResponse = {
   ok: true
   revision: number
   updatedAt: string
+}
+
+
+export type FinalAssessmentResult = {
+  assessmentId: string
+  versionId: string
+  schoolType: SchoolType
+  schoolName: string
+  grade: number
+  classNumber: number
+  studentNumber: number
+  completedAt: string
+  finalCode: string
+  factorScores: Array<{factorId: string; domain: string; subFactor: string; total: number; count: number; avg: number}>
+  riasecScores: Array<{code: 'R'|'I'|'A'|'S'|'E'|'C'; total: number; high: number}>
+  answers: number[]
+  revision: number
 }

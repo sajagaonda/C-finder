@@ -1,4 +1,5 @@
 import type {
+  FinalAssessmentResult,
   StudentEnterRequest,
   StudentEnterResponse,
   StudentSessionResponse,
@@ -276,6 +277,11 @@ export function getAssessmentErrorMessage(error: unknown): string {
     ASSESSMENT_TYPE_MISMATCH: '지원되는 검사 인증 정보가 아닙니다.',
     QUESTION_VERSION_NOT_SUPPORTED: '현재 검사 문항 버전을 사용할 수 없습니다.',
     QUESTION_VERSION_NOT_READY: '검사 문항을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.',
+    GRADE_MISMATCH: '인증 시 입력한 학년과 1번 문항의 학년이 다릅니다. 1번 문항을 확인해 주세요.',
+    QUOTA_EXHAUSTED: '검사 가능 수량이 모두 사용되었습니다. 담당 선생님께 문의해 주세요.',
+    ALREADY_COMPLETED: '이미 완료된 검사입니다.',
+    RESULT_NOT_READY: '아직 완료된 검사 결과가 없습니다.',
+    INVALID_COMPLETION: '검사 이용 권한이 변경되었습니다. 담당 선생님께 문의해 주세요.',
     INVALID_STORED_RESPONSES: '저장된 응답을 읽을 수 없습니다. 학교 담당자에게 문의해 주세요.',
     INVALID_INPUT: '응답 데이터 형식이 올바르지 않습니다.',
     INVALID_ANSWER_VALUE: '선택한 응답을 확인해 주세요.',
@@ -288,4 +294,44 @@ export function getAssessmentErrorMessage(error: unknown): string {
   }
 
   return messages[code] || '검사 처리 중 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.'
+}
+
+
+async function resultRequest(path: string, input?: object): Promise<FinalAssessmentResult> {
+  let response: Response
+  try {
+    response = await fetch(`${getApiBaseUrl()}/api/v1/assessment/${path}`, {
+      method: input ? 'POST' : 'GET',
+      credentials: 'include',
+      cache: 'no-store',
+      ...(input ? {headers: {'Content-Type': 'application/json'}, body: JSON.stringify(input)} : {}),
+    })
+  } catch { throw new ApiClientError('NETWORK_ERROR') }
+  if (!response.ok) throw new ApiClientError(await readApiError(response), response.status)
+  const payload = await response.json()
+  const r = payload?.result
+  if (payload?.ok !== true || !r || typeof r.assessmentId !== 'string' ||
+      !Array.isArray(r.answers) || r.answers.length !== 64 || !r.answers.every(Number.isInteger) ||
+      !Array.isArray(r.factorScores) || !Array.isArray(r.riasecScores) ||
+      typeof r.finalCode !== 'string' || !/^[RIASEC]{2}$/.test(r.finalCode)) {
+    throw new ApiClientError('INVALID_API_RESPONSE', response.status)
+  }
+  return r as FinalAssessmentResult
+}
+export function submitFinalAssessment(input: {assessmentId: string; answers: Array<number|null>; expectedRevision: number}) {
+  return resultRequest('submit', input)
+}
+export function getFinalAssessmentResult() {
+  return resultRequest('result')
+}
+
+
+export async function logoutStudent(): Promise<void> {
+  let response: Response
+  try {
+    response = await fetch(`${getApiBaseUrl()}/api/v1/student/logout`, {
+      method: 'POST', credentials: 'include', cache: 'no-store'
+    })
+  } catch { throw new ApiClientError('NETWORK_ERROR') }
+  if (!response.ok) throw new ApiClientError(await readApiError(response), response.status)
 }

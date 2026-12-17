@@ -10,7 +10,7 @@ import {
   ApiClientError,
   getAssessmentBootstrap,
   getAssessmentErrorMessage,
-  saveAssessmentDraft,
+  submitFinalAssessment,
 } from '../../../../lib/api/client'
 import {
   readMiddleAssessmentLocalDraft,
@@ -162,34 +162,6 @@ export default function HighAssessmentQuestionPage() {
     setSaveError('')
   }
 
-  const persistPage = async (targetPage: number) => {
-    if (!assessmentId || answers.length !== 64) return false
-
-    setSaving(true)
-    setSaveError('')
-
-    try {
-      const saved = await saveAssessmentDraft({
-        assessmentId,
-        answers,
-        currentPage: targetPage,
-        expectedRevision: revision,
-      })
-      setRevision(saved.revision)
-      return true
-    } catch (error) {
-      if (error instanceof ApiClientError && (error.status === 401 || error.status === 403)) {
-        window.location.replace('/assessment/enter/')
-        return false
-      }
-
-      setSaveError(getAssessmentErrorMessage(error))
-      return false
-    } finally {
-      setSaving(false)
-    }
-  }
-
   const handleNextPage = async () => {
     if (!allCurrentAnswered || saving) return
     const nextPage = currentPage + 1
@@ -203,9 +175,25 @@ export default function HighAssessmentQuestionPage() {
   }
 
   const handleFinish = async () => {
-    if (!allCurrentAnswered || saving || answers.some(answer => answer === null)) return
-    const saved = await persistPage(currentPage)
-    if (saved) router.push('/assessment/high/complete/')
+    if (!assessmentId || !allCurrentAnswered || saving || answers.length !== 64 || answers.some(answer => answer === null)) return
+    if (!window.confirm('검사를 최종 제출하시겠습니까? 제출 후 응답을 수정할 수 없습니다.')) return
+    setSaving(true)
+    setSaveError('')
+    try {
+      await submitFinalAssessment({ assessmentId, answers, expectedRevision: revision })
+      // Full navigation refreshes the session guard after completion.
+      window.location.replace('/assessment/high/result/')
+    } catch (error) {
+      if (error instanceof ApiClientError && (error.status === 401 || error.status === 403)) {
+        window.location.replace('/assessment/enter/')
+        return
+      }
+      if (error instanceof ApiClientError && error.code === 'ALREADY_COMPLETED') {
+        window.location.replace('/assessment/high/result/')
+        return
+      }
+      setSaveError(getAssessmentErrorMessage(error))
+    } finally { setSaving(false) }
   }
 
   const handlePreviousPage = () => {
@@ -347,9 +335,9 @@ export default function HighAssessmentQuestionPage() {
               disabled={!allCurrentAnswered || saving}
             >
               {saving
-                ? '응답 저장 중...'
+                ? '최종 제출 및 채점 중...'
                 : currentPage === pageCount - 1
-                  ? '응답 저장하고 완료'
+                  ? '최종 제출 및 결과 보기'
                   : '다음으로'}
             </button>
           </div>

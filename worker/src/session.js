@@ -27,6 +27,9 @@ async function tokenHash(token) {
 const SESSION_QUERY = `
 SELECT
   a.id AS assessment_id,
+  a.status AS assessment_status,
+  ss.id AS session_id,
+  cl.grade, cl.class_number, se.student_number, s.school_name,
   a.version_id,
   s.school_type,
   v.question_count,
@@ -44,7 +47,7 @@ JOIN contract_access_codes ac ON ac.id = a.access_code_id
 WHERE ss.token_hash = ?1
   AND ss.revoked_at IS NULL
   AND ss.expires_at > ?2
-  AND a.status = 'IN_PROGRESS'
+  AND (a.status = 'IN_PROGRESS' OR (?3 = 1 AND a.status = 'COMPLETED'))
   AND v.status IN ('PUBLISHED', 'RETIRED')
   AND f.school_type = s.school_type
   AND se.withdrawn_at IS NULL
@@ -80,14 +83,14 @@ LIMIT 2
  * cookie is absent, expired, revoked, or no longer eligible.
  * This function performs SELECTs only.
  */
-export async function resolveStudentSession(request, env) {
+export async function resolveStudentSession(request, env, allowCompleted = false) {
   const token = readStudentCookie(request);
   if (!token || !/^[0-9a-f]{64}$/i.test(token)) return null;
 
   const nowIso = new Date().toISOString();
   const digest = await tokenHash(token);
   const { results } = await env.DB.prepare(SESSION_QUERY)
-    .bind(digest, nowIso)
+    .bind(digest, nowIso, allowCompleted ? 1 : 0)
     .all();
 
   if (!results || results.length !== 1) return null;
@@ -95,12 +98,13 @@ export async function resolveStudentSession(request, env) {
 }
 
 export async function getStudentSession(request, env) {
-  const row = await resolveStudentSession(request, env);
+  const row = await resolveStudentSession(request, env, true);
   if (!row) return fail("SESSION_INVALID", 401);
 
   return Response.json({
     ok: true,
     assessmentId: row.assessment_id,
+    status: row.assessment_status,
     versionId: row.version_id,
     schoolType: row.school_type,
     questionCount: row.question_count,
@@ -108,4 +112,16 @@ export async function getStudentSession(request, env) {
   }, {
     headers: { "Cache-Control": "no-store" }
   });
+}
+
+
+export async function logoutStudentSession(request, env) {
+  const token = readStudentCookie(request);
+  if (token && /^[0-9a-f]{64}$/i.test(token)) {
+    await env.DB.prepare("UPDATE assessment_sessions SET revoked_at=?2 WHERE token_hash=?1 AND revoked_at IS NULL")
+      .bind(await tokenHash(token), new Date().toISOString()).run();
+  }
+  const cookie = ["cfinder_student=", "HttpOnly", "SameSite=Strict", "Path=/api/v1", "Max-Age=0"];
+  if (new URL(request.url).protocol === "https:") cookie.push("Secure");
+  return Response.json({ok:true}, {headers:{"Set-Cookie":cookie.join("; "), "Cache-Control":"no-store"}});
 }

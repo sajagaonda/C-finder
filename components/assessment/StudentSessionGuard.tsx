@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { usePathname, useRouter } from 'next/navigation'
 import type { CSSProperties, ReactNode } from 'react'
 import { ApiClientError, getStudentSession } from '../../lib/api/client'
 import { clearStudentEntrySession } from '../../lib/assessment/storage'
@@ -14,6 +15,9 @@ type Props = {
 type GuardState = 'checking' | 'ready' | 'error'
 
 export default function StudentSessionGuard({ expectedSchoolType, children }: Props) {
+  const pathname = usePathname()
+  const router = useRouter()
+  const [completed, setCompleted] = useState(false)
   const [state, setState] = useState<GuardState>('checking')
   const [retryCount, setRetryCount] = useState(0)
 
@@ -30,10 +34,11 @@ export default function StudentSessionGuard({ expectedSchoolType, children }: Pr
           const correctPath = session.schoolType === 'MIDDLE'
             ? '/assessment/middle/'
             : '/assessment/high/'
-          window.location.replace(correctPath)
+          router.replace(session.status === 'COMPLETED' ? `${correctPath}result/` : correctPath)
           return
         }
 
+        setCompleted(session.status === 'COMPLETED')
         setState('ready')
       })
       .catch(error => {
@@ -41,7 +46,7 @@ export default function StudentSessionGuard({ expectedSchoolType, children }: Pr
 
         if (error instanceof ApiClientError && (error.status === 401 || error.status === 403)) {
           clearStudentEntrySession()
-          window.location.replace('/assessment/enter/')
+          router.replace('/assessment/enter/')
           return
         }
 
@@ -51,9 +56,15 @@ export default function StudentSessionGuard({ expectedSchoolType, children }: Pr
     return () => {
       cancelled = true
     }
-  }, [expectedSchoolType, retryCount])
+  }, [expectedSchoolType, retryCount, router])
 
-  if (state === 'ready') return <>{children}</>
+  const resultPath = expectedSchoolType === 'MIDDLE' ? '/assessment/middle/result/' : '/assessment/high/result/'
+  const onResult = pathname?.replace(/\/+$/, '') === resultPath.replace(/\/+$/, '')
+  useEffect(() => {
+    if (state === 'ready' && completed && !onResult) router.replace(resultPath)
+  }, [state, completed, onResult, resultPath, router])
+
+  if (state === 'ready' && (!completed || onResult)) return <>{children}</>
 
   if (state === 'error') {
     return (

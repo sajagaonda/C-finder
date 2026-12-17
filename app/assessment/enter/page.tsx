@@ -2,7 +2,7 @@
 
 import { FormEvent, useState } from 'react'
 import styles from './page.module.css'
-import { postStudentEntry, getStudentEntryErrorMessage } from '../../../lib/api/client'
+import { postStudentEntry, getStudentEntryErrorMessage, logoutStudent } from '../../../lib/api/client'
 import type {
   StudentEnterRequest,
   StudentEnterResponse,
@@ -78,12 +78,21 @@ export default function StudentEntryPage() {
     }
   }
 
-  function handleReset() {
-    clearStudentEntrySession()
-    setResult(null)
-    setForm(initialForm)
-    setFieldErrors({})
-    setErrorMessage('')
+  async function handleReset() {
+    if (isSubmitting) return
+    setIsSubmitting(true)
+    try {
+      await logoutStudent()
+      clearStudentEntrySession()
+      setResult(null)
+      setForm(initialForm)
+      setFieldErrors({})
+      setErrorMessage('')
+    } catch (error) {
+      window.alert(getStudentEntryErrorMessage(error))
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   function handleGoToAssessment() {
@@ -155,7 +164,7 @@ export default function StudentEntryPage() {
               <span>
                 학생 인증이 완료되었습니다. 아래 버튼을 눌러
                 {result.schoolType === 'MIDDLE' ? ' 중학생' : ' 고등학생'} 정식 검사 페이지로 이동해 주세요.
-                현재 검사 페이지는 세션 보호 확인용이며, 실제 문항 연결은 다음 개발 단계에서 진행합니다.
+                모든 문항에 응답한 뒤 최종 제출하면 검사 결과를 확인하고 PDF 보고서를 다운로드할 수 있습니다.
               </span>
             </div>
 
@@ -163,13 +172,14 @@ export default function StudentEntryPage() {
               type="button"
               className={styles.submitButton}
               onClick={handleGoToAssessment}
+              disabled={isSubmitting}
             >
               {result.schoolType === 'MIDDLE'
                 ? '중학생 진단검사 하러 가기'
                 : '고등학생 진단검사 하러 가기'}
             </button>
 
-            <button type="button" className={styles.secondaryButton} onClick={handleReset}>
+            <button type="button" className={styles.secondaryButton} onClick={handleReset} disabled={isSubmitting}>
               다른 학생 정보로 다시 인증하기
             </button>
           </div>

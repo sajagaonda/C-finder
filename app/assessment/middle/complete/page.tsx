@@ -3,107 +3,49 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import styles from './complete.module.css'
-import {
-  ApiClientError,
-  getAssessmentErrorMessage,
-  getAssessmentResponses,
-} from '../../../../lib/api/client'
+import { ApiClientError, getAssessmentResponses, submitFinalAssessment, getAssessmentErrorMessage } from '../../../../lib/api/client'
+import type { AssessmentResponsesResponse } from '../../../../lib/assessment/types'
 
-export default function MiddleAssessmentCompletePage() {
+export default function CompletePage() {
   const router = useRouter()
-  const [ready, setReady] = useState(false)
+  const [draft, setDraft] = useState<AssessmentResponsesResponse|null>(null)
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
-
   useEffect(() => {
-    let cancelled = false
-
-    async function verifySavedResponses() {
-      try {
-        const response = await getAssessmentResponses()
-        if (cancelled) return
-
-        const complete = response.questionCount === 64 &&
-          response.answers.length === 64 &&
-          response.answers.every(answer => Number.isInteger(answer))
-
-        if (!complete) {
-          router.replace('/assessment/middle/question/')
-          return
-        }
-
-        setReady(true)
-      } catch (reason) {
-        if (cancelled) return
-
-        if (reason instanceof ApiClientError && (reason.status === 401 || reason.status === 403)) {
-          window.location.replace('/assessment/enter/')
-          return
-        }
-
-        setError(getAssessmentErrorMessage(reason))
+    let active = true
+    getAssessmentResponses().then(data => {
+      if (!active) return
+      if (data.answers.length !== 64 || !data.answers.every(Number.isInteger)) {
+        router.replace('/assessment/middle/question/')
+        return
       }
-    }
-
-    verifySavedResponses()
-    return () => { cancelled = true }
+      setDraft(data)
+    }).catch(e => {
+      if (!active) return
+      if (e instanceof ApiClientError && e.status === 401) router.replace('/assessment/enter/')
+      else setError(getAssessmentErrorMessage(e))
+    }).finally(() => { if (active) setLoading(false) })
+    return () => { active=false }
   }, [router])
-
-  if (error) {
-    return (
-      <main className={styles.page}>
-        <section className={styles.card}>
-          <h1 className={styles.title}>저장 상태를 확인할 수 없습니다.</h1>
-          <p className={styles.description}>{error}</p>
-          <button
-            type="button"
-            className={styles.primaryButton}
-            onClick={() => router.replace('/assessment/middle/question/')}
-          >
-            검사 화면으로 돌아가기
-          </button>
-        </section>
-      </main>
-    )
+  async function submit() {
+    if (!draft || saving) return
+    if (!window.confirm('최종 제출 후 응답을 수정할 수 없습니다. 제출하시겠습니까?')) return
+    setSaving(true); setError('')
+    try {
+      await submitFinalAssessment({assessmentId:draft.assessmentId, answers:draft.answers, expectedRevision:draft.revision})
+      window.location.replace('/assessment/middle/result/')
+    } catch(e) {
+      if (e instanceof ApiClientError && e.code === 'ALREADY_COMPLETED') window.location.replace('/assessment/middle/result/')
+      else setError(getAssessmentErrorMessage(e))
+    } finally {setSaving(false)}
   }
-
-  if (!ready) {
-    return (
-      <main className={styles.page} aria-live="polite">
-        <section className={styles.card}>
-          <p className={styles.description}>저장된 응답을 확인하고 있습니다.</p>
-        </section>
-      </main>
-    )
-  }
-
-  return (
-    <main className={styles.page}>
-      <section className={styles.card}>
-        <div className={styles.checkIcon} aria-hidden="true">✓</div>
-        <p className={styles.eyebrow}>C-FINDER</p>
-        <h1 className={styles.title}>64문항 응답이 저장되었습니다.</h1>
-        <p className={styles.description}>
-          모든 문항의 응답이 서버에 임시 저장되었습니다.
-          <br />
-          검사 결과 분석과 최종 완료 처리는 다음 개발 단계에서 연결됩니다.
-        </p>
-
-        <div className={styles.notice}>
-          <strong>현재 개발 단계 안내</strong>
-          <p>
-            지금은 인증, 문항 응답, 응답 임시 저장까지 확인하는 단계입니다.
-            결과 산출 및 검사 이용 수량 차감은 아직 실행되지 않습니다.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          className={styles.secondaryButton}
-          onClick={() => router.push('/assessment/middle/')}
-        >
-          검사 시작 화면으로
-        </button>
-      </section>
-    </main>
-  )
+  return <main className={styles.page}><section className={styles.card}>
+    <div className={styles.checkIcon}>✓</div>
+    <h1 className={styles.title}>{loading ? '저장된 응답을 확인하고 있습니다.' : '검사 최종 제출'}</h1>
+    <p className={styles.description}>기존에 저장한 64문항을 최종 제출하면 서버에서 채점하고 결과를 저장합니다.</p>
+    {error && <p role="alert" className={styles.description}>{error}</p>}
+    <button type="button" className={styles.primaryButton} disabled={!draft || saving} onClick={submit}>{saving?'채점 중...':'최종 제출 및 결과 보기'}</button>
+    <button type="button" className={styles.secondaryButton} disabled={saving} onClick={()=>router.push('/assessment/middle/question/')}>응답 확인 및 수정</button>
+  </section></main>
 }

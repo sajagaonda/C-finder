@@ -1,13 +1,15 @@
 // C-Finder LOCAL MVP Worker.
 // This build supports authenticated middle-school question loading and draft saving.
-// Do not deploy to DEV/PROD until final scoring and completion APIs are implemented.
+// LOCAL only; deployment security review is still required.
 import { enterStudent } from "./auth.js";
-import { getStudentSession } from "./session.js";
+import { getStudentSession, logoutStudentSession } from "./session.js";
 import {
   getAssessmentBootstrap,
   getAssessmentResponses,
   saveAssessmentResponses
 } from "./assessment.js";
+
+import { submitAssessment, getAssessmentResult } from "./finalize.js";
 
 const allowedOrigins = new Set([
   "http://localhost:14000",
@@ -17,8 +19,11 @@ const allowedOrigins = new Set([
 const apiRoutes = new Set([
   "/api/v1/student/enter",
   "/api/v1/student/session",
+  "/api/v1/student/logout",
   "/api/v1/assessment/bootstrap",
-  "/api/v1/assessment/responses"
+  "/api/v1/assessment/responses",
+  "/api/v1/assessment/submit",
+  "/api/v1/assessment/result"
 ]);
 
 function withHeaders(response, origin) {
@@ -84,12 +89,18 @@ export default {
         response = await enterStudent(request, env);
       } else if (request.method === "GET" && url.pathname === "/api/v1/student/session") {
         response = await getStudentSession(request, env);
+      } else if (request.method === "POST" && url.pathname === "/api/v1/student/logout") {
+        response = await logoutStudentSession(request, env);
       } else if (request.method === "GET" && url.pathname === "/api/v1/assessment/bootstrap") {
         response = await getAssessmentBootstrap(request, env);
       } else if (request.method === "GET" && url.pathname === "/api/v1/assessment/responses") {
         response = await getAssessmentResponses(request, env);
       } else if (request.method === "PUT" && url.pathname === "/api/v1/assessment/responses") {
         response = await saveAssessmentResponses(request, env);
+      } else if (request.method === "POST" && url.pathname === "/api/v1/assessment/submit") {
+        response = await submitAssessment(request, env);
+      } else if (request.method === "GET" && url.pathname === "/api/v1/assessment/result") {
+        response = await getAssessmentResult(request, env);
       } else {
         response = Response.json({ ok: false, error: "NOT_FOUND" }, { status: 404 });
       }
