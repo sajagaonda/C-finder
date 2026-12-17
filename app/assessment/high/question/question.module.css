@@ -1,0 +1,245 @@
+.page {
+  position: relative;
+  display: flex;
+  min-height: 100vh;
+  max-width: 760px;
+  flex-direction: column;
+  margin: 0 auto;
+  padding-bottom: 132px;
+  background: #f9fafb;
+  font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.header {
+  position: fixed;
+  z-index: 20;
+  top: 0;
+  left: 50%;
+  display: flex;
+  width: 100%;
+  max-width: 760px;
+  height: 60px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  border-bottom: 1px solid #edf0f4;
+  background: #fff;
+  transform: translateX(-50%);
+}
+
+.headerTitle {
+  overflow: hidden;
+  margin: 0;
+  color: #303b4d;
+  font-size: 15px;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.exitButton {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #f3f5f8;
+  color: #536075;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.progressArea {
+  width: 100%;
+  margin-top: 104px;
+  padding: 0 20px;
+}
+
+.pageNumber {
+  margin: 12px 0 0;
+  color: #758092;
+  font-size: 13px;
+  text-align: center;
+}
+
+.questionList {
+  display: flex;
+  width: 100%;
+  max-width: 760px;
+  flex-direction: column;
+  gap: 14px;
+  margin: 22px auto 0;
+  padding: 0 16px;
+}
+
+.preQuestionCard {
+  padding: 18px;
+  border: 1px solid #edf0f4;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.footer {
+  position: fixed;
+  z-index: 15;
+  bottom: 0;
+  left: 50%;
+  width: 100%;
+  max-width: 760px;
+  padding: 12px 18px 26px;
+  border-top: 1px solid #edf0f4;
+  background: #fff;
+  transform: translateX(-50%);
+}
+
+.footerButtons {
+  display: flex;
+  gap: 10px;
+}
+
+.previousButton {
+  width: 112px;
+  min-height: 56px;
+  border: 1px solid #5777e9;
+  border-radius: 11px;
+  background: #fff;
+  color: #5777e9;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nextButton {
+  min-height: 56px;
+  flex: 1;
+  border: 0;
+  border-radius: 11px;
+  background: #5777e9;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.nextButton:disabled {
+  background: #cbd2df;
+  cursor: not-allowed;
+}
+
+.errorPage,
+.loadingPage {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 24px;
+  background: #f7f8fb;
+}
+
+.messageCard {
+  width: min(100%, 460px);
+  padding: 30px 24px;
+  border: 1px solid #edf0f5;
+  border-radius: 16px;
+  background: #fff;
+  text-align: center;
+}
+
+.messageTitle {
+  margin: 0 0 10px;
+  color: #303b4d;
+  font-size: 20px;
+  font-weight: 750;
+}
+
+.messageText {
+  margin: 0;
+  color: #788292;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.retryButton {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 20px;
+  border: 0;
+  border-radius: 10px;
+  background: #5777e9;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.saveError {
+  margin: 0 0 10px;
+  color: #b54747;
+  font-size: 12px;
+  text-align: center;
+}
+
+.modalOverlay {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(23, 31, 45, 0.45);
+}
+
+.modal {
+  width: min(100%, 360px);
+  padding: 24px;
+  border-radius: 16px;
+  background: #fff;
+  text-align: center;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.16);
+}
+
+.modalTitle {
+  margin: 0;
+  color: #303b4d;
+  font-size: 17px;
+  font-weight: 750;
+}
+
+.modalText {
+  margin: 10px 0 0;
+  color: #7a8492;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.modalButtons {
+  display: flex;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+.modalCancel,
+.modalConfirm {
+  min-height: 44px;
+  flex: 1;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.modalCancel {
+  border: 1px solid #e2e7ef;
+  background: #fff;
+  color: #596476;
+}
+
+.modalConfirm {
+  border: 0;
+  background: #5777e9;
+  color: #fff;
+}
+
+@media (max-width: 360px) {
+  .previousButton { width: 86px; }
+  .preQuestionCard { padding: 14px; }
+}

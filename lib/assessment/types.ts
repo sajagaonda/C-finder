@@ -83,6 +83,7 @@ export type AssessmentResponsesResponse = {
 }
 
 export type SaveAssessmentDraftRequest = {
+  assessmentId: string
   answers: AssessmentAnswer[]
   currentPage: number
   expectedRevision: number

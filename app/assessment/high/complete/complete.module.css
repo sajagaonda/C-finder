@@ -1,0 +1,102 @@
+.page {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 24px 16px;
+  background: #f7f8fb;
+  font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.card {
+  width: min(100%, 600px);
+  padding: 42px 34px;
+  border: 1px solid #edf0f5;
+  border-radius: 20px;
+  background: #fff;
+  text-align: center;
+  box-shadow: 0 12px 36px rgba(30, 45, 75, 0.05);
+}
+
+.checkIcon {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  background: #edf8f1;
+  color: #27945d;
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.eyebrow {
+  margin: 0;
+  color: #7182b4;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.title {
+  margin: 12px 0 0;
+  color: #263246;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+}
+
+.description {
+  margin: 16px 0 0;
+  color: #788292;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.notice {
+  margin-top: 28px;
+  padding: 18px;
+  border-radius: 12px;
+  background: #f3f6ff;
+  color: #53617c;
+  text-align: left;
+}
+
+.notice strong {
+  color: #4862b5;
+  font-size: 13px;
+}
+
+.notice p {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.primaryButton,
+.secondaryButton {
+  width: 100%;
+  min-height: 54px;
+  margin-top: 24px;
+  border-radius: 11px;
+  font-size: 15px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.primaryButton {
+  border: 0;
+  background: #5777e9;
+  color: #fff;
+}
+
+.secondaryButton {
+  border: 1px solid #dfe5ed;
+  background: #fff;
+  color: #4d596c;
+}
+
+@media (max-width: 480px) {
+  .card { padding: 32px 20px; }
+  .title { font-size: 21px; }
+}

@@ -273,7 +273,7 @@ export function getAssessmentErrorMessage(error: unknown): string {
     NETWORK_ERROR: '검사 서버에 연결할 수 없습니다. 백엔드 실행 상태를 확인해 주세요.',
     SESSION_INVALID: '학생 인증이 만료되었습니다. 다시 인증해 주세요.',
     SESSION_REQUIRED: '학생 인증이 필요합니다. 다시 인증해 주세요.',
-    ASSESSMENT_TYPE_MISMATCH: '중학생 검사 인증 정보가 아닙니다.',
+    ASSESSMENT_TYPE_MISMATCH: '지원되는 검사 인증 정보가 아닙니다.',
     QUESTION_VERSION_NOT_SUPPORTED: '현재 검사 문항 버전을 사용할 수 없습니다.',
     QUESTION_VERSION_NOT_READY: '검사 문항을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.',
     INVALID_STORED_RESPONSES: '저장된 응답을 읽을 수 없습니다. 학교 담당자에게 문의해 주세요.',

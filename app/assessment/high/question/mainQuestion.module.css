@@ -1,0 +1,86 @@
+.questionCard {
+  padding: 18px 16px;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.questionTitle {
+  margin: 0;
+  color: #303b4d;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.7;
+}
+
+.answerContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.answerButtonGroup {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.answerButton {
+  display: inline-flex;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #d9e0ea;
+  border-radius: 50%;
+  background: #e0e4ea;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.answerButton[aria-pressed="true"] {
+  border-color: #5777e9;
+  background: #5777e9;
+}
+
+.answerLabels {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.answerLabelLeft,
+.answerLabelRight {
+  color: #7a8492;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.divider {
+  height: 1px;
+  margin-top: 22px;
+  background: #edf0f4;
+}
+
+.locked {
+  opacity: 0.48;
+  pointer-events: none;
+}
+
+.enabled {
+  opacity: 1;
+}
+
+@media (max-width: 380px) {
+  .answerButtonGroup { gap: 4px; }
+  .answerButton {
+    width: 32px;
+    height: 32px;
+    flex-basis: 32px;
+  }
+}

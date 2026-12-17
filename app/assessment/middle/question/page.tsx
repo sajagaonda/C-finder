@@ -170,6 +170,7 @@ export default function MiddleAssessmentQuestionPage() {
 
     try {
       const saved = await saveAssessmentDraft({
+        assessmentId,
         answers,
         currentPage: targetPage,
         expectedRevision: revision,
@@ -194,12 +195,15 @@ export default function MiddleAssessmentQuestionPage() {
     const nextPage = currentPage + 1
     if (nextPage >= pageCount) return
 
-    const saved = await persistPage(nextPage)
-    if (saved) setCurrentPage(nextPage)
+    if (!saveMiddleAssessmentLocalDraft({ assessmentId, answers, currentPage: nextPage, revision, savedAt: new Date().toISOString() })) {
+      setSaveError("브라우저 임시 저장을 사용할 수 없습니다. 저장 설정을 확인해 주세요.")
+      return
+    }
+    setCurrentPage(nextPage)
   }
 
   const handleFinish = async () => {
-    if (!allCurrentAnswered || saving) return
+    if (!allCurrentAnswered || saving || answers.some(answer => answer === null)) return
     const saved = await persistPage(currentPage)
     if (saved) router.push('/assessment/middle/complete/')
   }
@@ -301,6 +305,7 @@ export default function MiddleAssessmentQuestionPage() {
                         key={value}
                         type="button"
                         aria-label={`${number}번 문항 ${value}점`}
+                        disabled={saving || !previousAnswered}
                         aria-pressed={answers[number - 1] === value}
                         onClick={() => updateAnswer(number, value)}
                         className={mainStyles.answerButton}

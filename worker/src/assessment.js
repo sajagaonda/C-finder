@@ -1,5 +1,5 @@
-// Authenticated middle-school assessment APIs.
-// Drafts are written once per page transition, not once per answer click.
+// Authenticated middle/high assessment APIs.
+// Only complete answer arrays are accepted for temporary server storage.
 import { resolveStudentSession } from "./session.js";
 
 const encoder = new TextEncoder();
@@ -15,10 +15,10 @@ function sha256Hex(value) {
   );
 }
 
-async function getMiddleSession(request, env) {
+async function getAssessmentSession(request, env) {
   const session = await resolveStudentSession(request, env);
   if (!session) return { error: fail("SESSION_INVALID", 401) };
-  if (session.school_type !== "MIDDLE" || session.version_id !== "m-v1") {
+  if (!((session.school_type === "MIDDLE" && session.version_id === "m-v1") || (session.school_type === "HIGH" && session.version_id === "h-v1"))) {
     return { error: fail("ASSESSMENT_TYPE_MISMATCH", 403) };
   }
   if (!Number.isInteger(session.question_count) || session.question_count !== 64) {
@@ -90,7 +90,7 @@ function parseStoredAnswers(row, questionCount) {
 }
 
 export async function getAssessmentBootstrap(request, env) {
-  const auth = await getMiddleSession(request, env);
+  const auth = await getAssessmentSession(request, env);
   if (auth.error) return auth.error;
   const session = auth.session;
 
@@ -149,7 +149,7 @@ export async function getAssessmentBootstrap(request, env) {
 }
 
 export async function getAssessmentResponses(request, env) {
-  const auth = await getMiddleSession(request, env);
+  const auth = await getAssessmentSession(request, env);
   if (auth.error) return auth.error;
   const session = auth.session;
 
@@ -173,7 +173,7 @@ export async function getAssessmentResponses(request, env) {
 }
 
 export async function saveAssessmentResponses(request, env) {
-  const auth = await getMiddleSession(request, env);
+  const auth = await getAssessmentSession(request, env);
   if (auth.error) return auth.error;
   const session = auth.session;
 
@@ -191,6 +191,7 @@ export async function saveAssessmentResponses(request, env) {
   }
 
   if (!input || typeof input !== "object" ||
+      input.assessmentId !== session.assessment_id ||
       !Array.isArray(input.answers) ||
       input.answers.length !== session.question_count ||
       !Number.isInteger(input.currentPage) ||
@@ -200,7 +201,7 @@ export async function saveAssessmentResponses(request, env) {
   }
 
   const pageCount = Math.ceil(session.question_count / 6);
-  if (input.currentPage < 0 || input.currentPage >= pageCount) {
+  if (input.currentPage !== pageCount - 1) {
     return fail("INVALID_INPUT", 400);
   }
 
@@ -218,7 +219,7 @@ export async function saveAssessmentResponses(request, env) {
 
   for (let index = 0; index < input.answers.length; index += 1) {
     const answer = input.answers[index];
-    if (answer === null) continue;
+    if (answer === null) return fail("INVALID_ANSWER_VALUE", 400);
     const rule = constraints[index];
     if (!Number.isInteger(answer) || answer < rule.min_value || answer > rule.max_value) {
       return fail("INVALID_ANSWER_VALUE", 400);
@@ -241,7 +242,8 @@ export async function saveAssessmentResponses(request, env) {
     INSERT INTO assessment_responses (
       assessment_id, revision, answers_json, answers_hash, current_page, updated_at
     )
-    VALUES (?1, 1, ?2, ?3, ?4, ?5)
+    SELECT ?1, 1, ?2, ?3, ?4, ?5
+    WHERE ?6 = 0 OR EXISTS (SELECT 1 FROM assessment_responses WHERE assessment_id = ?1)
     ON CONFLICT(assessment_id) DO UPDATE SET
       revision = assessment_responses.revision + 1,
       answers_json = excluded.answers_json,

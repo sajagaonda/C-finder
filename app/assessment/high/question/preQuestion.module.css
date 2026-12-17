@@ -1,0 +1,109 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.question {
+  margin-bottom: 24px;
+}
+
+.questionTitle {
+  margin: 0 0 8px;
+  color: #303b4d;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.65;
+}
+
+.optionsBox {
+  margin: 8px 0;
+  padding: 12px;
+  border: 1px solid #e5eaf1;
+  border-radius: 8px;
+  background: #fbfcfe;
+}
+
+.optionsTitle {
+  margin: 0 0 6px;
+  color: #657184;
+  font-size: 12px;
+}
+
+.optionsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 10px;
+  color: #596476;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.answerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.selectWrapper {
+  display: flex;
+  width: min(100%, 220px);
+}
+
+.select {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid #dfe5ed;
+  border-radius: 8px;
+  background: #fff;
+  color: #354052;
+  font-size: 14px;
+}
+
+.optionButton {
+  min-height: 42px;
+  padding: 8px 16px;
+  border: 1px solid #dfe5ed;
+  border-radius: 8px;
+  background: #f8f9fb;
+  color: #596476;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.selected {
+  border-color: #5777e9;
+  background: #5777e9;
+  color: #fff;
+}
+
+.optionButton:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.nextButton {
+  width: 100%;
+  min-height: 54px;
+  margin-top: 10px;
+  border: 0;
+  border-radius: 10px;
+  background: #5777e9;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.nextButton:disabled {
+  background: #cbd2df;
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .optionsGrid { font-size: 11px; }
+  .optionButton { flex: 1; padding: 8px 10px; }
+}
