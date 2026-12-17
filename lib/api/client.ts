@@ -1,4 +1,12 @@
-import type { StudentEnterRequest, StudentEnterResponse } from '../assessment/types'
+import type {
+  StudentEnterRequest,
+  StudentEnterResponse,
+  StudentSessionResponse,
+  AssessmentBootstrapResponse,
+  AssessmentResponsesResponse,
+  SaveAssessmentDraftRequest,
+  SaveAssessmentDraftResponse,
+} from '../assessment/types'
 
 const DEFAULT_API_BASE_URL = 'http://localhost:8787'
 
@@ -98,4 +106,186 @@ export function getStudentEntryErrorMessage(error: unknown): string {
   }
 
   return messages[code] || '인증 처리 중 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.'
+}
+
+
+function isStudentSessionResponse(value: unknown): value is StudentSessionResponse {
+  if (!value || typeof value !== 'object') return false
+  const data = value as Record<string, unknown>
+
+  return data.ok === true &&
+    typeof data.assessmentId === 'string' &&
+    typeof data.versionId === 'string' &&
+    (data.schoolType === 'MIDDLE' || data.schoolType === 'HIGH') &&
+    typeof data.questionCount === 'number' &&
+    typeof data.expiresAt === 'string'
+}
+
+/**
+ * Validates the HttpOnly cookie against the Worker/D1 session record.
+ * The browser never reads or stores the bearer token itself.
+ */
+export async function getStudentSession(): Promise<StudentSessionResponse> {
+  let response: Response
+
+  try {
+    response = await fetch(`${getApiBaseUrl()}/api/v1/student/session`, {
+      method: 'GET',
+      credentials: 'include',
+      cache: 'no-store',
+    })
+  } catch {
+    throw new ApiClientError('NETWORK_ERROR')
+  }
+
+  let payload: unknown = null
+  try {
+    payload = await response.json()
+  } catch {
+    // Handled as an invalid response below.
+  }
+
+  if (!response.ok) {
+    const code =
+      payload && typeof payload === 'object' && typeof (payload as Record<string, unknown>).error === 'string'
+        ? String((payload as Record<string, unknown>).error)
+        : `HTTP_${response.status}`
+
+    throw new ApiClientError(code, response.status)
+  }
+
+  if (!isStudentSessionResponse(payload)) {
+    throw new ApiClientError('INVALID_API_RESPONSE', response.status)
+  }
+
+  return payload
+}
+
+async function readApiError(response: Response): Promise<string> {
+  try {
+    const payload = await response.json()
+    if (payload && typeof payload === 'object' && typeof payload.error === 'string') {
+      return payload.error
+    }
+  } catch {
+    // The HTTP status below is used when the body is not JSON.
+  }
+  return `HTTP_${response.status}`
+}
+
+export async function getAssessmentBootstrap(): Promise<AssessmentBootstrapResponse> {
+  let response: Response
+  try {
+    response = await fetch(`${getApiBaseUrl()}/api/v1/assessment/bootstrap`, {
+      method: 'GET',
+      credentials: 'include',
+      cache: 'no-store',
+    })
+  } catch {
+    throw new ApiClientError('NETWORK_ERROR')
+  }
+
+  if (!response.ok) {
+    throw new ApiClientError(await readApiError(response), response.status)
+  }
+
+  const payload = await response.json() as AssessmentBootstrapResponse
+  if (
+    payload?.ok !== true ||
+    !payload.assessment ||
+    !Array.isArray(payload.questions) ||
+    !payload.draft ||
+    payload.questions.length !== payload.assessment.questionCount ||
+    !Array.isArray(payload.draft.answers)
+  ) {
+    throw new ApiClientError('INVALID_API_RESPONSE', response.status)
+  }
+
+  return payload
+}
+
+export async function getAssessmentResponses(): Promise<AssessmentResponsesResponse> {
+  let response: Response
+  try {
+    response = await fetch(`${getApiBaseUrl()}/api/v1/assessment/responses`, {
+      method: 'GET',
+      credentials: 'include',
+      cache: 'no-store',
+    })
+  } catch {
+    throw new ApiClientError('NETWORK_ERROR')
+  }
+
+  if (!response.ok) {
+    throw new ApiClientError(await readApiError(response), response.status)
+  }
+
+  const payload = await response.json() as AssessmentResponsesResponse
+  if (
+    payload?.ok !== true ||
+    typeof payload.assessmentId !== 'string' ||
+    !Array.isArray(payload.answers) ||
+    typeof payload.questionCount !== 'number' ||
+    payload.answers.length !== payload.questionCount
+  ) {
+    throw new ApiClientError('INVALID_API_RESPONSE', response.status)
+  }
+
+  return payload
+}
+
+export async function saveAssessmentDraft(
+  input: SaveAssessmentDraftRequest,
+): Promise<SaveAssessmentDraftResponse> {
+  let response: Response
+  try {
+    response = await fetch(`${getApiBaseUrl()}/api/v1/assessment/responses`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      cache: 'no-store',
+      body: JSON.stringify(input),
+    })
+  } catch {
+    throw new ApiClientError('NETWORK_ERROR')
+  }
+
+  if (!response.ok) {
+    throw new ApiClientError(await readApiError(response), response.status)
+  }
+
+  const payload = await response.json() as SaveAssessmentDraftResponse
+  if (
+    payload?.ok !== true ||
+    !Number.isInteger(payload.revision) ||
+    typeof payload.updatedAt !== 'string'
+  ) {
+    throw new ApiClientError('INVALID_API_RESPONSE', response.status)
+  }
+
+  return payload
+}
+
+export function getAssessmentErrorMessage(error: unknown): string {
+  const code = error instanceof ApiClientError ? error.code : 'UNKNOWN'
+
+  const messages: Record<string, string> = {
+    NETWORK_ERROR: '검사 서버에 연결할 수 없습니다. 백엔드 실행 상태를 확인해 주세요.',
+    SESSION_INVALID: '학생 인증이 만료되었습니다. 다시 인증해 주세요.',
+    SESSION_REQUIRED: '학생 인증이 필요합니다. 다시 인증해 주세요.',
+    ASSESSMENT_TYPE_MISMATCH: '중학생 검사 인증 정보가 아닙니다.',
+    QUESTION_VERSION_NOT_SUPPORTED: '현재 검사 문항 버전을 사용할 수 없습니다.',
+    QUESTION_VERSION_NOT_READY: '검사 문항을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.',
+    INVALID_STORED_RESPONSES: '저장된 응답을 읽을 수 없습니다. 학교 담당자에게 문의해 주세요.',
+    INVALID_INPUT: '응답 데이터 형식이 올바르지 않습니다.',
+    INVALID_ANSWER_VALUE: '선택한 응답을 확인해 주세요.',
+    DUPLICATE_SUBJECT: '과목은 서로 다르게 선택해 주세요.',
+    RESPONSE_REVISION_CONFLICT: '다른 창에서 응답이 변경되었습니다. 페이지를 새로고침해 주세요.',
+    INVALID_CONTENT_TYPE: '요청 형식이 올바르지 않습니다.',
+    HTTP_404: '검사 API 경로를 찾을 수 없습니다. Worker 버전을 확인해 주세요.',
+    HTTP_503: '검사 서버 또는 데이터베이스가 준비되지 않았습니다.',
+    INTERNAL_ERROR: '서버에서 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.',
+  }
+
+  return messages[code] || '검사 처리 중 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.'
 }

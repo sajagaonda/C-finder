@@ -27,3 +27,69 @@ export type StudentEntryFieldErrors = Partial<
 >
 
 export type StudentEntrySession = Omit<StudentEnterResponse, 'ok'>
+
+
+export type StudentSessionResponse = {
+  ok: true
+  assessmentId: string
+  versionId: string
+  schoolType: SchoolType
+  questionCount: number
+  expiresAt: string
+}
+
+export type AssessmentAnswer = number | null
+
+export type AssessmentQuestion = {
+  number: number
+  text: string
+  responseType: 'SINGLE_CHOICE' | 'LIKERT'
+  minValue: number
+  maxValue: number
+  isScored: boolean
+  domain: string
+  factor: string
+  options: Array<{ value: number; label: string }>
+}
+
+export type AssessmentDraft = {
+  revision: number
+  answers: AssessmentAnswer[]
+  currentPage: number
+  updatedAt: string | null
+}
+
+export type AssessmentBootstrapResponse = {
+  ok: true
+  assessment: {
+    assessmentId: string
+    versionId: string
+    schoolType: SchoolType
+    questionCount: number
+    expiresAt: string
+  }
+  questions: AssessmentQuestion[]
+  draft: AssessmentDraft
+}
+
+export type AssessmentResponsesResponse = {
+  ok: true
+  assessmentId: string
+  questionCount: number
+  revision: number
+  answers: AssessmentAnswer[]
+  currentPage: number
+  updatedAt: string | null
+}
+
+export type SaveAssessmentDraftRequest = {
+  answers: AssessmentAnswer[]
+  currentPage: number
+  expectedRevision: number
+}
+
+export type SaveAssessmentDraftResponse = {
+  ok: true
+  revision: number
+  updatedAt: string
+}

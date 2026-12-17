@@ -1,0 +1,395 @@
+'use client'
+
+import { useEffect, useMemo, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import styles from './question.module.css'
+import mainStyles from './mainQuestion.module.css'
+import FirstSix from './FirstSix'
+import ProgressBar from './ProgressBar'
+import {
+  ApiClientError,
+  getAssessmentBootstrap,
+  getAssessmentErrorMessage,
+  saveAssessmentDraft,
+} from '../../../../lib/api/client'
+import {
+  readMiddleAssessmentLocalDraft,
+  saveMiddleAssessmentLocalDraft,
+} from '../../../../lib/assessment/storage'
+import type {
+  AssessmentAnswer,
+  AssessmentBootstrapResponse,
+  AssessmentQuestion,
+} from '../../../../lib/assessment/types'
+
+const QUESTIONS_PER_PAGE = 6
+
+export default function MiddleAssessmentQuestionPage() {
+  const router = useRouter()
+  const [bootstrap, setBootstrap] = useState<AssessmentBootstrapResponse | null>(null)
+  const [answers, setAnswers] = useState<AssessmentAnswer[]>([])
+  const [currentPage, setCurrentPage] = useState(0)
+  const [revision, setRevision] = useState(0)
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
+  const [saveError, setSaveError] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [exitOpen, setExitOpen] = useState(false)
+  const [retryCount, setRetryCount] = useState(0)
+
+  useEffect(() => {
+    let cancelled = false
+
+    async function loadAssessment() {
+      setLoading(true)
+      setLoadError('')
+
+      try {
+        const data = await getAssessmentBootstrap()
+        if (cancelled) return
+
+        if (
+          data.assessment.schoolType !== 'MIDDLE' ||
+          data.assessment.questionCount !== 64 ||
+          data.questions.length !== 64
+        ) {
+          throw new Error('중학생 검사 문항 구성이 올바르지 않습니다.')
+        }
+
+        const local = readMiddleAssessmentLocalDraft(data.assessment.assessmentId)
+        const serverUpdatedAt = data.draft.updatedAt
+          ? Date.parse(data.draft.updatedAt)
+          : 0
+        const localUpdatedAt = local ? Date.parse(local.savedAt) : 0
+        const localAnswersValid = Boolean(
+          local &&
+          local.answers.every((answer, index) => {
+            if (answer === null) return true
+            const question = data.questions[index]
+            return Number.isInteger(answer) &&
+              answer >= question.minValue &&
+              answer <= question.maxValue
+          }) &&
+          new Set(local?.answers.slice(3, 6).filter(value => value !== null)).size ===
+            local?.answers.slice(3, 6).filter(value => value !== null).length
+        )
+        const useLocal = Boolean(
+          local &&
+          localAnswersValid &&
+          local.revision === data.draft.revision &&
+          localUpdatedAt > serverUpdatedAt
+        )
+
+        setBootstrap(data)
+        setAnswers(useLocal ? local!.answers : data.draft.answers)
+        setCurrentPage(useLocal ? local!.currentPage : data.draft.currentPage)
+        setRevision(data.draft.revision)
+      } catch (error) {
+        if (cancelled) return
+
+        if (error instanceof ApiClientError && (error.status === 401 || error.status === 403)) {
+          window.location.replace('/assessment/enter/')
+          return
+        }
+
+        setLoadError(
+          error instanceof Error && error.message
+            ? error.message
+            : getAssessmentErrorMessage(error)
+        )
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }
+
+    loadAssessment()
+    return () => { cancelled = true }
+  }, [retryCount])
+
+  const questions = bootstrap?.questions ?? []
+  const assessmentId = bootstrap?.assessment.assessmentId ?? ''
+
+  useEffect(() => {
+    if (!assessmentId || answers.length !== 64) return
+
+    saveMiddleAssessmentLocalDraft({
+      assessmentId,
+      answers,
+      currentPage,
+      revision,
+      savedAt: new Date().toISOString(),
+    })
+  }, [assessmentId, answers, currentPage, revision])
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }, [currentPage])
+
+  const pageCount = Math.ceil(questions.length / QUESTIONS_PER_PAGE)
+  const currentQuestions = useMemo(
+    () => questions.slice(
+      currentPage * QUESTIONS_PER_PAGE,
+      (currentPage + 1) * QUESTIONS_PER_PAGE
+    ),
+    [questions, currentPage]
+  )
+
+  const responseMap = useMemo(() => {
+    const map: Record<number, number> = {}
+    answers.forEach((value, index) => {
+      if (value !== null && value !== undefined) map[index + 1] = value
+    })
+    return map
+  }, [answers])
+
+  const answeredCount = answers.filter(value => value !== null && value !== undefined).length
+  const progress = questions.length
+    ? Math.round((answeredCount / questions.length) * 100)
+    : 0
+
+  const allCurrentAnswered = currentQuestions.length > 0 &&
+    currentQuestions.every(question => answers[question.number - 1] !== null)
+
+  const updateAnswer = (questionNumber: number, value: number) => {
+    const question = questions[questionNumber - 1]
+    if (!question || value < question.minValue || value > question.maxValue) return
+
+    setAnswers(previous => {
+      const next = [...previous]
+      next[questionNumber - 1] = value
+      return next
+    })
+    setSaveError('')
+  }
+
+  const persistPage = async (targetPage: number) => {
+    if (!assessmentId || answers.length !== 64) return false
+
+    setSaving(true)
+    setSaveError('')
+
+    try {
+      const saved = await saveAssessmentDraft({
+        answers,
+        currentPage: targetPage,
+        expectedRevision: revision,
+      })
+      setRevision(saved.revision)
+      return true
+    } catch (error) {
+      if (error instanceof ApiClientError && (error.status === 401 || error.status === 403)) {
+        window.location.replace('/assessment/enter/')
+        return false
+      }
+
+      setSaveError(getAssessmentErrorMessage(error))
+      return false
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const handleNextPage = async () => {
+    if (!allCurrentAnswered || saving) return
+    const nextPage = currentPage + 1
+    if (nextPage >= pageCount) return
+
+    const saved = await persistPage(nextPage)
+    if (saved) setCurrentPage(nextPage)
+  }
+
+  const handleFinish = async () => {
+    if (!allCurrentAnswered || saving) return
+    const saved = await persistPage(currentPage)
+    if (saved) router.push('/assessment/middle/complete/')
+  }
+
+  const handlePreviousPage = () => {
+    if (currentPage > 0 && !saving) {
+      setSaveError('')
+      setCurrentPage(previous => previous - 1)
+    }
+  }
+
+  if (loading) {
+    return (
+      <main className={styles.loadingPage} aria-live="polite">
+        <section className={styles.messageCard}>
+          <p className={styles.messageText}>검사 문항과 저장된 응답을 불러오고 있습니다.</p>
+        </section>
+      </main>
+    )
+  }
+
+  if (loadError || !bootstrap) {
+    return (
+      <main className={styles.errorPage}>
+        <section className={styles.messageCard}>
+          <h1 className={styles.messageTitle}>검사를 불러오지 못했습니다.</h1>
+          <p className={styles.messageText}>{loadError || '잠시 후 다시 시도해 주세요.'}</p>
+          <button
+            type="button"
+            className={styles.retryButton}
+            onClick={() => setRetryCount(value => value + 1)}
+          >
+            다시 불러오기
+          </button>
+        </section>
+      </main>
+    )
+  }
+
+  return (
+    <main className={styles.page}>
+      <header className={styles.header}>
+        <h1 className={styles.headerTitle}>C-Finder 중학생 진단검사</h1>
+        <button
+          type="button"
+          className={styles.exitButton}
+          aria-label="검사 나가기"
+          onClick={() => setExitOpen(true)}
+        >
+          ×
+        </button>
+      </header>
+
+      <section className={styles.progressArea}>
+        <ProgressBar progress={progress} />
+        <p className={styles.pageNumber}>
+          {currentPage + 1} / {pageCount} 페이지 · {answeredCount}/{questions.length}문항 응답
+        </p>
+      </section>
+
+      <section className={styles.questionList}>
+        {currentPage === 0 ? (
+          <div className={styles.preQuestionCard}>
+            <FirstSix
+              questions={currentQuestions.map(question => ({
+                qitemNo: question.number,
+                question: question.text,
+              }))}
+              responses={responseMap}
+              onChange={updateAnswer}
+              onNext={handleNextPage}
+              isSaving={saving}
+            />
+          </div>
+        ) : (
+          currentQuestions.map((question: AssessmentQuestion) => {
+            const number = question.number
+            const previousAnswered = number === 1 || answers[number - 2] !== null
+            const interactionClass = previousAnswered
+              ? mainStyles.enabled
+              : mainStyles.locked
+
+            return (
+              <article
+                key={number}
+                className={`${mainStyles.questionCard} ${interactionClass}`}
+              >
+                <h2 className={mainStyles.questionTitle}>
+                  {number}. {question.text}
+                </h2>
+
+                <div className={mainStyles.answerContainer}>
+                  <div className={mainStyles.answerButtonGroup}>
+                    {Array.from(
+                      { length: question.maxValue - question.minValue + 1 },
+                      (_, index) => question.minValue + index
+                    ).map(value => (
+                      <button
+                        key={value}
+                        type="button"
+                        aria-label={`${number}번 문항 ${value}점`}
+                        aria-pressed={answers[number - 1] === value}
+                        onClick={() => updateAnswer(number, value)}
+                        className={mainStyles.answerButton}
+                      >
+                        {value}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className={mainStyles.answerLabels}>
+                    <span className={mainStyles.answerLabelLeft}>전혀 그렇지 않다</span>
+                    <span className={mainStyles.answerLabelRight}>매우 그렇다</span>
+                  </div>
+                </div>
+
+                <div className={mainStyles.divider} />
+              </article>
+            )
+          })
+        )}
+      </section>
+
+      {currentPage > 0 && (
+        <footer className={styles.footer}>
+          {saveError && <p className={styles.saveError}>{saveError}</p>}
+          <div className={styles.footerButtons}>
+            <button
+              type="button"
+              className={styles.previousButton}
+              onClick={handlePreviousPage}
+              disabled={saving}
+            >
+              이전
+            </button>
+            <button
+              type="button"
+              className={styles.nextButton}
+              onClick={currentPage === pageCount - 1 ? handleFinish : handleNextPage}
+              disabled={!allCurrentAnswered || saving}
+            >
+              {saving
+                ? '응답 저장 중...'
+                : currentPage === pageCount - 1
+                  ? '응답 저장하고 완료'
+                  : '다음으로'}
+            </button>
+          </div>
+        </footer>
+      )}
+
+      {currentPage === 0 && saveError && (
+        <div className={styles.footer}>
+          <p className={styles.saveError}>{saveError}</p>
+        </div>
+      )}
+
+      {exitOpen && (
+        <div className={styles.modalOverlay} role="presentation" onClick={() => setExitOpen(false)}>
+          <section
+            className={styles.modal}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="exit-modal-title"
+            onClick={event => event.stopPropagation()}
+          >
+            <h2 id="exit-modal-title" className={styles.modalTitle}>검사를 잠시 나갈까요?</h2>
+            <p className={styles.modalText}>
+              현재 응답은 이 브라우저 탭에 임시 저장됩니다.
+              같은 탭에서 다시 들어오면 저장된 응답부터 이어서 진행할 수 있습니다.
+            </p>
+            <div className={styles.modalButtons}>
+              <button
+                type="button"
+                className={styles.modalCancel}
+                onClick={() => setExitOpen(false)}
+              >
+                계속 검사하기
+              </button>
+              <button
+                type="button"
+                className={styles.modalConfirm}
+                onClick={() => router.push('/assessment/middle/')}
+              >
+                나가기
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+    </main>
+  )
+}

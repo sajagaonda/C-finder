@@ -116,11 +116,26 @@ export async function enterStudent(request, env) {
   ]);
   const detail = batch[3].results[0];
   if (!detail) return fail("ENTRY_CHANGED_RETRY", 409);
+  const cookieParts = [
+    `cfinder_student=${token}`,
+    "HttpOnly",
+    "SameSite=Strict",
+    "Path=/api/v1",
+    "Max-Age=7200"
+  ];
+  // Secure is required on HTTPS deployments, but would prevent localhost HTTP testing.
+  if (new URL(request.url).protocol === "https:") cookieParts.push("Secure");
+
   return Response.json({
     ok: true, assessmentId: detail.assessment_id, schoolName: detail.school_name,
     schoolType: detail.school_type, regionSidoCode: detail.region_sido_code,
     academicYear: detail.academic_year, grade: detail.grade,
     classNumber: detail.class_number, studentNumber: detail.student_number,
     versionId: detail.version_id, questionCount: detail.question_count, expiresAt
-  }, { headers: { "Set-Cookie": `cfinder_student=${token}; HttpOnly; SameSite=Strict; Path=/api/v1; Max-Age=7200` } });
+  }, {
+    headers: {
+      "Set-Cookie": cookieParts.join("; "),
+      "Cache-Control": "no-store"
+    }
+  });
 }

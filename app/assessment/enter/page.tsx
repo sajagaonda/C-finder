@@ -86,6 +86,16 @@ export default function StudentEntryPage() {
     setErrorMessage('')
   }
 
+  function handleGoToAssessment() {
+    if (!result) return
+
+    const targetPath = result.schoolType === 'MIDDLE'
+      ? '/assessment/middle/'
+      : '/assessment/high/'
+
+    window.location.assign(targetPath)
+  }
+
   return (
     <main className={styles.page}>
       <section className={styles.card} aria-labelledby="page-title">
@@ -143,10 +153,21 @@ export default function StudentEntryPage() {
             <div className={styles.nextStepNotice}>
               <strong>다음 단계</strong>
               <span>
-                현재는 학생 인증과 세션 발급까지 연결되어 있습니다.
-                실제 검사 문항 화면 연결은 다음 개발 단계에서 진행합니다.
+                학생 인증이 완료되었습니다. 아래 버튼을 눌러
+                {result.schoolType === 'MIDDLE' ? ' 중학생' : ' 고등학생'} 정식 검사 페이지로 이동해 주세요.
+                현재 검사 페이지는 세션 보호 확인용이며, 실제 문항 연결은 다음 개발 단계에서 진행합니다.
               </span>
             </div>
+
+            <button
+              type="button"
+              className={styles.submitButton}
+              onClick={handleGoToAssessment}
+            >
+              {result.schoolType === 'MIDDLE'
+                ? '중학생 진단검사 하러 가기'
+                : '고등학생 진단검사 하러 가기'}
+            </button>
 
             <button type="button" className={styles.secondaryButton} onClick={handleReset}>
               다른 학생 정보로 다시 인증하기
