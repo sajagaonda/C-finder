@@ -43,6 +43,12 @@ WHERE ac.code_hash=?1 AND cl.grade=?2 AND cl.class_number=?3 AND se.student_numb
   AND s.status='ACTIVE' AND cl.status='ACTIVE'
   AND se.enrolled_at<=?5 AND se.withdrawn_at IS NULL
   AND (se.self_registered=0 OR EXISTS (
+    SELECT 1 FROM contract_self_registration_policies p
+    WHERE p.entitlement_id=e.id
+      AND cl.grade BETWEEN p.min_grade AND p.max_grade
+      AND cl.class_number<=p.max_class_number
+      AND se.student_number<=p.max_student_number
+  ) OR EXISTS (
     SELECT 1 FROM contract_self_registration_rules r
     WHERE r.entitlement_id=e.id AND r.class_id=cl.id
       AND se.student_number<=r.max_student_number

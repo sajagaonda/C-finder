@@ -102,7 +102,21 @@ export async function submitAssessment(request, env) {
     const result=await readResult(env,session);
     return result?.answersHash===digest ? ok({result:publicResult(result)}) : fail("ALREADY_COMPLETED",409);
   }
-  if (input.answers[0]!==session.grade) return fail("GRADE_MISMATCH",409);
+  const submittedGrade = Number(
+  String(input.answers[0]).replace(/학년$/, '').trim()
+);
+
+const authenticatedGrade = Number(
+  String(session.grade).replace(/학년$/, '').trim()
+);
+
+if (
+  !Number.isInteger(submittedGrade) ||
+  !Number.isInteger(authenticatedGrade) ||
+  submittedGrade !== authenticatedGrade
+) {
+  return fail("GRADE_MISMATCH", 409);
+}
   const [metadata, previous] = await env.DB.batch([
     env.DB.prepare(metadataSQL).bind(session.version_id),
     env.DB.prepare("SELECT revision,answers_hash FROM assessment_responses WHERE assessment_id=?1").bind(session.assessment_id)

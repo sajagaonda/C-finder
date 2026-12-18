@@ -12,3 +12,8 @@ JOIN classes cl ON cl.school_id=c.school_id AND cl.academic_year=c.application_y
 WHERE e.id IN ('local-entitlement','local-high-entitlement')
 AND cl.grade=1 AND cl.class_number IN (1,11) AND cl.status='ACTIVE'
 ON CONFLICT(entitlement_id,class_id) DO NOTHING;
+
+-- LOCAL self-registration test policy: restrict to grade 1, class 11, student numbers 1-35.
+UPDATE contract_self_registration_policies
+SET min_grade=1,max_grade=1,max_class_number=11,max_student_number=35
+WHERE entitlement_id IN ('local-entitlement','local-high-entitlement');

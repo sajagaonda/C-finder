@@ -10,6 +10,7 @@ import {
 } from "./assessment.js";
 
 import { submitAssessment, getAssessmentResult } from "./finalize.js";
+import { handleAdminRequest } from "./admin.js";
 
 const allowedOrigins = new Set([
   "http://localhost:14000",
@@ -81,7 +82,7 @@ export default {
 
     let response;
     try {
-      if (request.method === "OPTIONS" && apiRoutes.has(url.pathname)) {
+      if (request.method === "OPTIONS" && (apiRoutes.has(url.pathname) || url.pathname.startsWith("/api/v1/admin/"))) {
         response = new Response(null, { status: 204 });
       } else if (request.method === "GET" && url.pathname === "/api/v1/health") {
         response = await health(env);
@@ -99,6 +100,8 @@ export default {
         response = await saveAssessmentResponses(request, env);
       } else if (request.method === "POST" && url.pathname === "/api/v1/assessment/submit") {
         response = await submitAssessment(request, env);
+      } else if (url.pathname.startsWith("/api/v1/admin/")) {
+        response = await handleAdminRequest(request, env, url);
       } else if (request.method === "GET" && url.pathname === "/api/v1/assessment/result") {
         response = await getAssessmentResult(request, env);
       } else {

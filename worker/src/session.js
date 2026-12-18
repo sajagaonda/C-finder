@@ -52,11 +52,27 @@ WHERE ss.token_hash = ?1
   AND v.status IN ('PUBLISHED', 'RETIRED')
   AND f.school_type = s.school_type
   AND se.withdrawn_at IS NULL
-  AND (se.self_registered=0 OR EXISTS (
-    SELECT 1 FROM contract_self_registration_rules r
-    WHERE r.entitlement_id=e.id AND r.class_id=cl.id
-      AND se.student_number<=r.max_student_number
-  ))
+  AND (
+    se.self_registered=0
+
+    OR EXISTS (
+        SELECT 1
+        FROM contract_self_registration_policies p
+        WHERE p.entitlement_id=e.id
+          AND p.enabled=1
+          AND cl.grade BETWEEN p.min_grade AND p.max_grade
+          AND cl.class_number BETWEEN 1 AND p.max_class_number
+          AND se.student_number BETWEEN 1 AND p.max_student_number
+    )
+
+    OR EXISTS (
+        SELECT 1
+        FROM contract_self_registration_rules r
+        WHERE r.entitlement_id=e.id
+          AND r.class_id=cl.id
+          AND se.student_number<=r.max_student_number
+    )
+)
   AND cl.status = 'ACTIVE'
   AND s.status = 'ACTIVE'
   AND c.status = 'ACTIVE'

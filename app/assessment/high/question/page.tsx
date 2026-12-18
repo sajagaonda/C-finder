@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -35,6 +35,7 @@ export default function HighAssessmentQuestionPage() {
   const [saveError, setSaveError] = useState('')
   const [saving, setSaving] = useState(false)
   const [exitOpen, setExitOpen] = useState(false)
+  const [submitConfirmOpen, setSubmitConfirmOpen] = useState(false)
   const [retryCount, setRetryCount] = useState(0)
 
   useEffect(() => {
@@ -174,9 +175,14 @@ export default function HighAssessmentQuestionPage() {
     setCurrentPage(nextPage)
   }
 
-  const handleFinish = async () => {
+  const handleFinish = () => {
     if (!assessmentId || !allCurrentAnswered || saving || answers.length !== 64 || answers.some(answer => answer === null)) return
-    if (!window.confirm('검사를 최종 제출하시겠습니까? 제출 후 응답을 수정할 수 없습니다.')) return
+    setSubmitConfirmOpen(true)
+  }
+
+  const handleConfirmSubmit = async () => {
+    if (!assessmentId || !allCurrentAnswered || saving || answers.length !== 64 || answers.some(answer => answer === null)) return
+    setSubmitConfirmOpen(false)
     setSaving(true)
     setSaveError('')
     try {
@@ -347,6 +353,46 @@ export default function HighAssessmentQuestionPage() {
       {currentPage === 0 && saveError && (
         <div className={styles.footer}>
           <p className={styles.saveError}>{saveError}</p>
+        </div>
+      )}
+
+      {submitConfirmOpen && (
+        <div
+          className={styles.modalOverlay}
+          role="presentation"
+          onMouseDown={event => { if (event.target === event.currentTarget && !saving) setSubmitConfirmOpen(false) }}
+        >
+          <section
+            className={styles.modal}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="submit-modal-title"
+            onMouseDown={event => event.stopPropagation()}
+          >
+            <h2 id="submit-modal-title" className={styles.modalTitle}>검사를 최종 제출할까요?</h2>
+            <p className={styles.modalText}>
+              제출 후에는 응답을 수정할 수 없습니다.<br />
+              모든 응답을 확인한 뒤 제출해 주세요.
+            </p>
+            <div className={styles.modalButtons}>
+              <button
+                type="button"
+                className={styles.modalCancel}
+                onClick={() => setSubmitConfirmOpen(false)}
+                disabled={saving}
+              >
+                돌아가기
+              </button>
+              <button
+                type="button"
+                className={styles.modalConfirm}
+                onClick={handleConfirmSubmit}
+                disabled={saving}
+              >
+                {saving ? '채점 및 결과 저장 중...' : '최종 제출하기'}
+              </button>
+            </div>
+          </section>
         </div>
       )}
 
