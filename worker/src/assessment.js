@@ -140,6 +140,7 @@ export async function getAssessmentBootstrap(request, env) {
       assessmentId: session.assessment_id,
       versionId: session.version_id,
       schoolType: session.school_type,
+      grade: session.grade,
       questionCount: session.question_count,
       expiresAt: session.expires_at
     },
@@ -198,6 +199,12 @@ export async function saveAssessmentResponses(request, env) {
       !Number.isInteger(input.expectedRevision) ||
       input.expectedRevision < 0) {
     return fail("INVALID_INPUT", 400);
+  }
+
+  // The first answer is the student's authenticated school grade.
+  // Reject a mismatch before saving any response data.
+  if (input.answers[0] !== session.grade) {
+    return fail("GRADE_MISMATCH", 409);
   }
 
   const pageCount = Math.ceil(session.question_count / 6);

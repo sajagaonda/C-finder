@@ -12,8 +12,14 @@ import type {
 const DEFAULT_API_BASE_URL = 'http://localhost:8787'
 
 function getApiBaseUrl() {
-  const configured = process.env.NEXT_PUBLIC_CFINDER_API_BASE_URL || DEFAULT_API_BASE_URL
-  return configured.replace(/\/+$/, '')
+  const configured = process.env.NEXT_PUBLIC_CFINDER_API_BASE_URL
+
+  // In the Cloudflare DEV/production build, the frontend and API are served
+  // from the same Worker origin. An empty base URL keeps cookies same-origin.
+  if (configured !== undefined) return configured.replace(/\/+$/, '')
+  if (process.env.NODE_ENV === 'production') return ''
+
+  return DEFAULT_API_BASE_URL
 }
 
 export class ApiClientError extends Error {
@@ -196,6 +202,7 @@ export async function getAssessmentBootstrap(): Promise<AssessmentBootstrapRespo
   if (
     payload?.ok !== true ||
     !payload.assessment ||
+    typeof payload.assessment.grade !== 'number' ||
     !Array.isArray(payload.questions) ||
     !payload.draft ||
     payload.questions.length !== payload.assessment.questionCount ||

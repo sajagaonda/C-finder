@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -51,6 +51,9 @@ export default function MiddleAssessmentQuestionPage() {
 
         if (
           data.assessment.schoolType !== 'MIDDLE' ||
+          !Number.isInteger(data.assessment.grade) ||
+          data.assessment.grade < 1 ||
+          data.assessment.grade > 3 ||
           data.assessment.questionCount !== 64 ||
           data.questions.length !== 64
         ) {
@@ -82,7 +85,12 @@ export default function MiddleAssessmentQuestionPage() {
         )
 
         setBootstrap(data)
-        setAnswers(useLocal ? local!.answers : data.draft.answers)
+
+        // Q1 is not an independent answer: it must always match the grade
+        // already verified during student entry. Normalize old local drafts too.
+        const restoredAnswers = [...(useLocal ? local!.answers : data.draft.answers)]
+        restoredAnswers[0] = data.assessment.grade
+        setAnswers(restoredAnswers)
         setCurrentPage(useLocal ? local!.currentPage : data.draft.currentPage)
         setRevision(data.draft.revision)
       } catch (error) {
@@ -109,6 +117,7 @@ export default function MiddleAssessmentQuestionPage() {
 
   const questions = bootstrap?.questions ?? []
   const assessmentId = bootstrap?.assessment.assessmentId ?? ''
+  const authenticatedGrade = bootstrap?.assessment.grade ?? null
 
   useEffect(() => {
     if (!assessmentId || answers.length !== 64) return
@@ -153,7 +162,12 @@ export default function MiddleAssessmentQuestionPage() {
 
   const updateAnswer = (questionNumber: number, value: number) => {
     const question = questions[questionNumber - 1]
-    if (!question || value < question.minValue || value > question.maxValue) return
+    if (
+      questionNumber === 1 ||
+      !question ||
+      value < question.minValue ||
+      value > question.maxValue
+    ) return
 
     setAnswers(previous => {
       const next = [...previous]
@@ -165,6 +179,17 @@ export default function MiddleAssessmentQuestionPage() {
 
   const handleNextPage = async () => {
     if (!allCurrentAnswered || saving) return
+
+    if (currentPage === 0 && authenticatedGrade !== null && answers[0] !== authenticatedGrade) {
+      setAnswers(previous => {
+        const next = [...previous]
+        next[0] = authenticatedGrade
+        return next
+      })
+      setSaveError(`1번 문항의 학년을 인증 시 입력한 ${authenticatedGrade}학년으로 맞췄습니다. 확인 후 다시 다음으로 진행해 주세요.`)
+      return
+    }
+
     const nextPage = currentPage + 1
     if (nextPage >= pageCount) return
 
@@ -176,12 +201,28 @@ export default function MiddleAssessmentQuestionPage() {
   }
 
   const handleFinish = () => {
-    if (!assessmentId || !allCurrentAnswered || saving || answers.length !== 64 || answers.some(answer => answer === null)) return
+    if (
+      !assessmentId ||
+      !allCurrentAnswered ||
+      saving ||
+      answers.length !== 64 ||
+      answers.some(answer => answer === null) ||
+      authenticatedGrade === null ||
+      answers[0] !== authenticatedGrade
+    ) return
     setSubmitConfirmOpen(true)
   }
 
   const handleConfirmSubmit = async () => {
-    if (!assessmentId || !allCurrentAnswered || saving || answers.length !== 64 || answers.some(answer => answer === null)) return
+    if (
+      !assessmentId ||
+      !allCurrentAnswered ||
+      saving ||
+      answers.length !== 64 ||
+      answers.some(answer => answer === null) ||
+      authenticatedGrade === null ||
+      answers[0] !== authenticatedGrade
+    ) return
     setSubmitConfirmOpen(false)
     setSaving(true)
     setSaveError('')
@@ -267,6 +308,7 @@ export default function MiddleAssessmentQuestionPage() {
                 question: question.text,
               }))}
               responses={responseMap}
+              authenticatedGrade={bootstrap.assessment.grade}
               onChange={updateAnswer}
               onNext={handleNextPage}
               isSaving={saving}

@@ -12,10 +12,26 @@ import {
 import { submitAssessment, getAssessmentResult } from "./finalize.js";
 import { handleAdminRequest } from "./admin.js";
 
-const allowedOrigins = new Set([
+const LOCAL_DEV_ORIGINS = [
   "http://localhost:14000",
   "http://127.0.0.1:14000"
-]);
+];
+
+function getAllowedOrigins(request, env) {
+  const configured = String(env.CFINDER_ALLOWED_ORIGINS || "")
+    .split(",")
+    .map(value => value.trim())
+    .filter(Boolean);
+
+  // Same-origin requests are allowed automatically. This lets the DEV
+  // frontend and API share one Worker host, so HttpOnly cookies remain
+  // first-party and do not require cross-site cookie settings.
+  return new Set([
+    new URL(request.url).origin,
+    ...LOCAL_DEV_ORIGINS,
+    ...configured
+  ]);
+}
 
 const apiRoutes = new Set([
   "/api/v1/student/enter",
@@ -27,12 +43,12 @@ const apiRoutes = new Set([
   "/api/v1/assessment/result"
 ]);
 
-function withHeaders(response, origin) {
+function withHeaders(response, origin, allowedOrigins) {
   const headers = new Headers(response.headers);
   headers.set("Cache-Control", "no-store");
   headers.append("Vary", "Origin");
 
-  if (allowedOrigins.has(origin)) {
+  if (origin && allowedOrigins.has(origin)) {
     headers.set("Access-Control-Allow-Origin", origin);
     headers.set("Access-Control-Allow-Credentials", "true");
     headers.set("Access-Control-Allow-Methods", "GET, POST, PUT, OPTIONS");
@@ -72,11 +88,13 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const origin = request.headers.get("Origin");
+    const allowedOrigins = getAllowedOrigins(request, env);
 
     if (origin && !allowedOrigins.has(origin)) {
       return withHeaders(
         Response.json({ ok: false, error: "ORIGIN_NOT_ALLOWED" }, { status: 403 }),
-        origin
+        origin,
+        allowedOrigins
       );
     }
 
@@ -112,6 +130,6 @@ export default {
       response = Response.json({ ok: false, error: "INTERNAL_ERROR" }, { status: 500 });
     }
 
-    return withHeaders(response, origin);
+    return withHeaders(response, origin, allowedOrigins);
   }
 };

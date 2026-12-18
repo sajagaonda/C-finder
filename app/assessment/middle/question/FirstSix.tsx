@@ -5,6 +5,7 @@ import styles from './preQuestion.module.css'
 type FirstSixProps = {
   questions: { qitemNo: number; question: string }[]
   responses: Record<number, number>
+  authenticatedGrade: number
   onChange: (questionNumber: number, value: number) => void
   onNext: () => void
   isSaving: boolean
@@ -25,6 +26,7 @@ const SUBJECT_OPTIONS = [
 export default function FirstSix({
   questions,
   responses,
+  authenticatedGrade,
   onChange,
   onNext,
   isSaving,
@@ -81,18 +83,13 @@ export default function FirstSix({
 
             <div className={styles.answerRow}>
               {number === 1 ? (
-                ['1학년', '2학년', '3학년'].map((label, optionIndex) => (
-                  <button
-                    key={label}
-                    type="button"
-                    disabled={disabled}
-                    aria-pressed={responses[number] === optionIndex + 1}
-                    onClick={() => onChange(number, optionIndex + 1)}
-                    className={`${styles.optionButton} ${responses[number] === optionIndex + 1 ? styles.selected : ''}`}
-                  >
-                    {label}
-                  </button>
-                ))
+                <span
+                  className={`${styles.optionButton} ${styles.selected}`}
+                  aria-label={`인증된 학년 ${authenticatedGrade}학년`}
+                  style={{ cursor: 'default' }}
+                >
+                  {authenticatedGrade}학년
+                </span>
               ) : number === 2 ? (
                 ['남성', '여성'].map((label, optionIndex) => (
                   <button
@@ -139,6 +136,11 @@ export default function FirstSix({
                 </div>
               ) : null}
             </div>
+            {number === 1 && (
+              <p className={styles.optionsTitle}>
+                인증 시 입력한 학년으로 자동 설정되며 변경할 수 없습니다.
+              </p>
+            )}
           </div>
         )
       })}

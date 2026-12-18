@@ -102,21 +102,10 @@ export async function submitAssessment(request, env) {
     const result=await readResult(env,session);
     return result?.answersHash===digest ? ok({result:publicResult(result)}) : fail("ALREADY_COMPLETED",409);
   }
-  const submittedGrade = Number(
-  String(input.answers[0]).replace(/학년$/, '').trim()
-);
-
-const authenticatedGrade = Number(
-  String(session.grade).replace(/학년$/, '').trim()
-);
-
-if (
-  !Number.isInteger(submittedGrade) ||
-  !Number.isInteger(authenticatedGrade) ||
-  submittedGrade !== authenticatedGrade
-) {
-  return fail("GRADE_MISMATCH", 409);
-}
+  // Q1 must match the grade already verified during student entry.
+  if (input.answers[0] !== session.grade) {
+    return fail("GRADE_MISMATCH", 409);
+  }
   const [metadata, previous] = await env.DB.batch([
     env.DB.prepare(metadataSQL).bind(session.version_id),
     env.DB.prepare("SELECT revision,answers_hash FROM assessment_responses WHERE assessment_id=?1").bind(session.assessment_id)
@@ -147,8 +136,28 @@ if (
       JOIN assessment_sessions ss ON ss.assessment_id=a.id
       JOIN student_enrollments se ON se.id=a.student_enrollment_id
       WHERE a.id=?2 AND ss.id=?3 AND ss.revoked_at IS NULL AND ss.expires_at>?4
-      AND (se.self_registered=0 OR EXISTS(SELECT 1 FROM contract_self_registration_rules r
-        WHERE r.entitlement_id=a.entitlement_id AND r.class_id=se.class_id AND se.student_number<=r.max_student_number))
+      AND (
+    se.self_registered=0
+
+    OR EXISTS (
+        SELECT 1
+        FROM contract_self_registration_policies p
+        JOIN classes cl ON cl.id=se.class_id
+        WHERE p.entitlement_id=a.entitlement_id
+          AND p.enabled=1
+          AND cl.grade BETWEEN p.min_grade AND p.max_grade
+          AND cl.class_number BETWEEN 1 AND p.max_class_number
+          AND se.student_number BETWEEN 1 AND p.max_student_number
+    )
+
+    OR EXISTS (
+        SELECT 1
+        FROM contract_self_registration_rules r
+        WHERE r.entitlement_id=a.entitlement_id
+          AND r.class_id=se.class_id
+          AND se.student_number<=r.max_student_number
+    )
+)
       ),?5,?6,?7,?8,?9,?10,?4)
   `).bind(crypto.randomUUID(),session.assessment_id,session.session_id,now,revision,digest,
     scores.finalCode,JSON.stringify(scores.factorScores),JSON.stringify(scores.riasecScores),
@@ -156,6 +165,13 @@ if (
   try {
     await env.DB.batch(statements);
   } catch(e) {
+
+    // 로그 추가. 삭제 필요
+    console.error("[FINALIZE_DB_ERROR]", {
+    message: String(e?.message || e),
+    stack: e?.stack
+});
+
     // A concurrently completed identical request is safe to retry. Revalidate
     // the cookie before reading any result, including on the error path.
     const fresh=await resolveStudentSession(request,env,true);

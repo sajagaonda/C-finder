@@ -68,6 +68,7 @@ export type AssessmentBootstrapResponse = {
     assessmentId: string
     versionId: string
     schoolType: SchoolType
+    grade: number
     questionCount: number
     expiresAt: string
   }
