@@ -59,7 +59,7 @@ async function readResult(env, session) {
   const row=await env.DB.prepare(resultSQL).bind(session.assessment_id).first();
   if (!row) return null;
   return { assessmentId:session.assessment_id, schoolType:session.school_type, versionId:session.version_id,
-    schoolName:session.school_name, grade:session.grade, classNumber:session.class_number, studentNumber:session.student_number,
+    schoolName:session.school_name, studentName:session.student_name || "", grade:session.grade, classNumber:session.class_number, studentNumber:session.student_number,
     completedAt:row.calculated_at, finalCode:row.final_riasec_code,
     factorScores:JSON.parse(row.factor_scores_json), riasecScores:JSON.parse(row.riasec_scores_json),
     answers:JSON.parse(row.answers_json), revision:row.response_revision, answersHash:row.answers_hash };

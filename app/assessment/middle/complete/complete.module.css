@@ -6,7 +6,6 @@
   background: #f7f8fb;
   font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
 }
-
 .card {
   width: min(100%, 600px);
   padding: 42px 34px;
@@ -16,7 +15,6 @@
   text-align: center;
   box-shadow: 0 12px 36px rgba(30, 45, 75, 0.05);
 }
-
 .checkIcon {
   display: grid;
   width: 58px;
@@ -29,74 +27,42 @@
   font-size: 30px;
   font-weight: 800;
 }
-
-.eyebrow {
-  margin: 0;
-  color: #7182b4;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 1.5px;
+.title { margin: 12px 0 0; color: #263246; font-size: 24px; font-weight: 800; letter-spacing: -0.6px; }
+.description { margin: 16px 0 0; color: #788292; font-size: 14px; line-height: 1.9; }
+.error { margin-top: 16px; color: #c0392b; font-size: 14px; line-height: 1.7; }
+.primaryButton, .secondaryButton {
+  width: 100%; min-height: 54px; margin-top: 24px; border-radius: 11px;
+  font-size: 15px; font-weight: 750; cursor: pointer;
 }
-
-.title {
-  margin: 12px 0 0;
-  color: #263246;
-  font-size: 24px;
-  font-weight: 800;
-  letter-spacing: -0.6px;
+.primaryButton { border: 0; background: #5777e9; color: #fff; }
+.primaryButton:disabled, .secondaryButton:disabled { opacity: .55; cursor: not-allowed; }
+.secondaryButton { border: 1px solid #dfe5ed; background: #fff; color: #4d596c; }
+.modalBackdrop {
+  position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center;
+  padding: 20px; background: rgba(19, 28, 45, .56); backdrop-filter: blur(3px);
 }
-
-.description {
-  margin: 16px 0 0;
-  color: #788292;
-  font-size: 14px;
-  line-height: 1.9;
+.modal {
+  width: min(100%, 440px); padding: 32px 28px 26px; border-radius: 20px;
+  background: #fff; box-shadow: 0 24px 80px rgba(0,0,0,.24); text-align: center;
+  animation: modalIn .16s ease-out;
 }
-
-.notice {
-  margin-top: 28px;
-  padding: 18px;
-  border-radius: 12px;
-  background: #f3f6ff;
-  color: #53617c;
-  text-align: left;
+.modalIcon {
+  display: grid; width: 46px; height: 46px; margin: 0 auto 16px; place-items: center;
+  border-radius: 50%; background: #fff4e5; color: #c47a16; font-size: 25px; font-weight: 800;
 }
-
-.notice strong {
-  color: #4862b5;
-  font-size: 13px;
+.modalTitle { margin: 0; color: #202b3c; font-size: 21px; font-weight: 800; letter-spacing: -.5px; }
+.modalDescription { margin: 14px 0 0; color: #697586; font-size: 14px; line-height: 1.8; }
+.modalActions { display: flex; gap: 10px; margin-top: 26px; }
+.modalCancel, .modalConfirm {
+  flex: 1; min-height: 48px; border-radius: 10px; font-size: 14px; font-weight: 750; cursor: pointer;
 }
-
-.notice p {
-  margin: 8px 0 0;
-  font-size: 12px;
-  line-height: 1.8;
-}
-
-.primaryButton,
-.secondaryButton {
-  width: 100%;
-  min-height: 54px;
-  margin-top: 24px;
-  border-radius: 11px;
-  font-size: 15px;
-  font-weight: 750;
-  cursor: pointer;
-}
-
-.primaryButton {
-  border: 0;
-  background: #5777e9;
-  color: #fff;
-}
-
-.secondaryButton {
-  border: 1px solid #dfe5ed;
-  background: #fff;
-  color: #4d596c;
-}
-
+.modalCancel { border: 1px solid #dce2eb; background: #fff; color: #465366; }
+.modalConfirm { border: 0; background: #496bd8; color: #fff; }
+.modalCancel:disabled, .modalConfirm:disabled { opacity: .6; cursor: not-allowed; }
+@keyframes modalIn { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @media (max-width: 480px) {
   .card { padding: 32px 20px; }
   .title { font-size: 21px; }
+  .modal { padding: 28px 20px 22px; }
+  .modalActions { flex-direction: column-reverse; }
 }

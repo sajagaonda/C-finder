@@ -1,0 +1,138 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(22, 30, 48, 0.48);
+  backdrop-filter: blur(3px);
+}
+
+.dialog {
+  width: min(100%, 440px);
+  padding: 32px 30px 26px;
+  border: 1px solid rgba(231, 235, 243, 0.95);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 24px 80px rgba(15, 24, 45, 0.22);
+  text-align: center;
+  animation: modalEnter 160ms ease-out;
+}
+
+.icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  margin: 0 auto 17px;
+  border-radius: 50%;
+  background: #fff4e8;
+  color: #d98732;
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.title {
+  margin: 0;
+  color: #273247;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+.description {
+  margin: 13px 0 0;
+  color: #727d90;
+  font-size: 14px;
+  line-height: 1.8;
+  word-break: keep-all;
+}
+
+.progress {
+  margin: 17px 0 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f3f6ff;
+  color: #5268b2;
+  font-size: 12px;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 27px;
+}
+
+.cancelButton,
+.confirmButton {
+  flex: 1;
+  min-width: 0;
+  min-height: 49px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
+}
+
+.cancelButton {
+  border: 1px solid #dfe4ed;
+  background: #fff;
+  color: #596477;
+}
+
+.cancelButton:hover:not(:disabled) {
+  background: #f7f8fb;
+}
+
+.confirmButton {
+  border: 1px solid #4d6bd7;
+  background: #5777e9;
+  color: #fff;
+}
+
+.confirmButton:hover:not(:disabled) {
+  background: #4969dc;
+}
+
+.cancelButton:disabled,
+.confirmButton:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+@keyframes modalEnter {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 420px) {
+  .dialog {
+    padding: 28px 20px 21px;
+    border-radius: 17px;
+  }
+
+  .title {
+    font-size: 19px;
+  }
+
+  .actions {
+    flex-direction: column-reverse;
+  }
+
+  .cancelButton,
+  .confirmButton {
+    flex: auto;
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog { animation: none; }
+}

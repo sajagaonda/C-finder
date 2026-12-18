@@ -2,6 +2,7 @@ export type SchoolType = 'MIDDLE' | 'HIGH'
 
 export type StudentEnterRequest = {
   accessCode: string
+  studentName: string
   grade: number
   classNumber: number
   studentNumber: number
@@ -11,6 +12,7 @@ export type StudentEnterResponse = {
   ok: true
   assessmentId: string
   schoolName: string
+  studentName: string
   schoolType: SchoolType
   regionSidoCode: string | null
   academicYear: number
@@ -23,7 +25,7 @@ export type StudentEnterResponse = {
 }
 
 export type StudentEntryFieldErrors = Partial<
-  Record<'accessCode' | 'grade' | 'classNumber' | 'studentNumber', string>
+  Record<'accessCode' | 'studentName' | 'grade' | 'classNumber' | 'studentNumber', string>
 >
 
 export type StudentEntrySession = Omit<StudentEnterResponse, 'ok'>
@@ -102,6 +104,7 @@ export type FinalAssessmentResult = {
   versionId: string
   schoolType: SchoolType
   schoolName: string
+  studentName: string
   grade: number
   classNumber: number
   studentNumber: number

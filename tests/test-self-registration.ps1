@@ -3,7 +3,7 @@ param([switch]$IncludeClassAllocated)
 $ErrorActionPreference = 'Stop'
 $base = 'http://localhost:8787/api/v1'
 function Enter-Student([string]$code,[int]$grade,[int]$classNumber,[int]$number) {
-    $body = @{accessCode=$code;grade=$grade;classNumber=$classNumber;studentNumber=$number} | ConvertTo-Json
+    $body = @{accessCode=$code;studentName="테스트학생$number";grade=$grade;classNumber=$classNumber;studentNumber=$number} | ConvertTo-Json
     $entry = Invoke-RestMethod -Uri "$base/student/enter" -Method Post -ContentType 'application/json' -Body $body -SessionVariable cfSession
     $session = Invoke-RestMethod -Uri "$base/student/session" -Method Get -WebSession $cfSession
     if (-not $entry.ok -or -not $session.ok -or $entry.assessmentId -ne $session.assessmentId) {
@@ -12,7 +12,7 @@ function Enter-Student([string]$code,[int]$grade,[int]$classNumber,[int]$number)
     return $entry
 }
 function Assert-Denied([string]$code,[int]$grade,[int]$classNumber,[int]$number) {
-    $body = @{accessCode=$code;grade=$grade;classNumber=$classNumber;studentNumber=$number} | ConvertTo-Json
+    $body = @{accessCode=$code;studentName="테스트학생$number";grade=$grade;classNumber=$classNumber;studentNumber=$number} | ConvertTo-Json
     $status=0
     try {
         Invoke-RestMethod -Uri "$base/student/enter" -Method Post -ContentType 'application/json' -Body $body | Out-Null

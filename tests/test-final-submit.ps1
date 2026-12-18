@@ -2,13 +2,14 @@ param(
   [string]$AccessCode = "LOCAL-MIDDLE-2026",
   [int]$Grade = 1,
   [int]$ClassNumber = 11,
-  [int]$StudentNumber = 20
+  [int]$StudentNumber = 20,
+  [string]$StudentName = "테스트학생"
 )
 $ErrorActionPreference = "Stop"
 $base = "http://localhost:8787/api/v1"
 Write-Host "LOCAL ONLY: this test completes one actual local assessment and consumes 1 local quota."
 Write-Host "Use an unused student number. Do not run against DEV/PROD."
-$body = @{accessCode=$AccessCode;grade=$Grade;classNumber=$ClassNumber;studentNumber=$StudentNumber} | ConvertTo-Json
+$body = @{accessCode=$AccessCode;studentName=$StudentName;grade=$Grade;classNumber=$ClassNumber;studentNumber=$StudentNumber} | ConvertTo-Json
 $entry = Invoke-RestMethod -Uri "$base/student/enter" -Method Post -ContentType "application/json" -Body $body -SessionVariable cfSession
 $bootstrap = Invoke-RestMethod -Uri "$base/assessment/bootstrap" -Method Get -WebSession $cfSession
 if ($bootstrap.questions.Count -ne 64) { throw "Expected 64 questions" }
@@ -29,7 +30,7 @@ if ($done.result.finalCode -ne $result.result.finalCode -or $result.result.answe
 $state = Invoke-RestMethod -Uri "$base/student/session" -Method Get -WebSession $cfSession
 if ($state.status -ne "COMPLETED") { throw "Assessment not completed" }
 Write-Host "PASS: submit, duplicate retry, result query and COMPLETED status"
-[pscustomobject]@{assessmentId=$entry.assessmentId;schoolType=$entry.schoolType;finalCode=$result.result.finalCode;revision=$result.result.revision;answerCount=$result.result.answers.Count;status=$state.status} | Format-List
+[pscustomobject]@{assessmentId=$entry.assessmentId;studentName=$result.result.studentName;schoolType=$entry.schoolType;finalCode=$result.result.finalCode;revision=$result.result.revision;answerCount=$result.result.answers.Count;status=$state.status} | Format-List
 Write-Host "Verify exactly one contract_usage record and the increment of used_quantity in DBeaver."
 # Close the test session so its cookie cannot be reused.
 Invoke-RestMethod -Uri "$base/student/logout" -Method Post -WebSession $cfSession | Out-Null

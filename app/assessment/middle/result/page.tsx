@@ -78,7 +78,7 @@ export default function OfficialMiddleResultPage() {
   const [saved, setSaved] = useState<FinalAssessmentResult|null>(null)
   const [loading, setLoading] = useState(true)
   const [loadError,setLoadError] = useState('')
-  const userName = '학생'
+  const userName = saved?.studentName || '학생'
   const schoolName = saved?.schoolName || ''
   const className = String(saved?.classNumber ?? '')
   const attendanceNum = String(saved?.studentNumber ?? '')
@@ -254,7 +254,7 @@ export default function OfficialMiddleResultPage() {
         </PDFDownloadLink>
       </header>
 
-      <p style={{margin: '0 0 16px', fontSize: 13, color: '#6c7380', textAlign: 'right'}}>
+      <p style={{margin: '0 0 16px', fontSize: 13, color: '#6c7380', textAlign: 'right' , padding:'10px'}}>
         PDF를 내려받은 뒤 상단 뒤로가기 버튼으로 검사를 종료해 주세요.
       </p>
 

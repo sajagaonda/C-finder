@@ -35,6 +35,7 @@ function isStudentEnterResponse(value: unknown): value is StudentEnterResponse {
   return data.ok === true &&
     typeof data.assessmentId === 'string' &&
     typeof data.schoolName === 'string' &&
+    typeof data.studentName === 'string' &&
     (data.schoolType === 'MIDDLE' || data.schoolType === 'HIGH') &&
     typeof data.academicYear === 'number' &&
     typeof data.grade === 'number' &&
@@ -93,6 +94,7 @@ export function getStudentEntryErrorMessage(error: unknown): string {
     INVALID_INPUT: '입력한 정보를 다시 확인해 주세요.',
     INVALID_CONTENT_TYPE: '요청 형식이 올바르지 않습니다. 잠시 후 다시 시도해 주세요.',
     ENTRY_NOT_ALLOWED: '인증코드 또는 학생 정보가 일치하지 않습니다. 학교에서 안내받은 정보를 확인해 주세요.',
+    STUDENT_NAME_MISMATCH: '입력한 이름이 기존 등록 정보와 일치하지 않습니다. 학교 담당 선생님께 확인해 주세요.',
     AMBIGUOUS_CONFIGURATION: '학교 인증 설정을 확인할 수 없습니다. 학교 담당자에게 문의해 주세요.',
     ALREADY_COMPLETED: '이미 완료된 검사입니다. 추가 검사가 필요하면 학교 담당자에게 문의해 주세요.',
     RESTART_REQUIRES_ADMIN: '기존 검사 기록을 확인해야 합니다. 학교 담당자에게 문의해 주세요.',
@@ -311,6 +313,7 @@ async function resultRequest(path: string, input?: object): Promise<FinalAssessm
   const payload = await response.json()
   const r = payload?.result
   if (payload?.ok !== true || !r || typeof r.assessmentId !== 'string' ||
+      typeof r.studentName !== 'string' ||
       !Array.isArray(r.answers) || r.answers.length !== 64 || !r.answers.every(Number.isInteger) ||
       !Array.isArray(r.factorScores) || !Array.isArray(r.riasecScores) ||
       typeof r.finalCode !== 'string' || !/^[RIASEC]{2}$/.test(r.finalCode)) {

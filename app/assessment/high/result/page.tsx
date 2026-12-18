@@ -78,7 +78,7 @@ export default function OfficialHighResultPage() {
   const [saved, setSaved] = useState<FinalAssessmentResult|null>(null)
   const [loading, setLoading] = useState(true)
   const [loadError,setLoadError] = useState('')
-  const userName = '학생'
+  const userName = saved?.studentName || '학생'
   const schoolName = saved?.schoolName || ''
   const className = String(saved?.classNumber ?? '')
   const attendanceNum = String(saved?.studentNumber ?? '')

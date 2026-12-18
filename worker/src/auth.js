@@ -15,7 +15,8 @@ async function tokenHash(token) {
 
 // Contract application_year is the class year for the current MVP.
 const candidate = `
-SELECT se.id AS enrollment_id, e.id AS entitlement_id, ac.id AS access_code_id,
+SELECT se.id AS enrollment_id, se.student_id, st.student_name,
+       e.id AS entitlement_id, ac.id AS access_code_id,
        v.id AS version_id, ca.id AS allocation_id, e.allocation_mode,
        e.quantity_limit-e.used_quantity AS remaining,
        ca.allocated_quantity-ca.used_quantity AS class_remaining,
@@ -29,6 +30,7 @@ JOIN contracts c ON c.id=ac.contract_id
 JOIN schools s ON s.id=c.school_id
 JOIN classes cl ON cl.school_id=s.id AND cl.academic_year=c.application_year
 JOIN student_enrollments se ON se.class_id=cl.id
+JOIN students st ON st.id=se.student_id
 JOIN contract_entitlements e ON e.contract_id=c.id
 JOIN assessment_forms f ON f.id=e.assessment_form_id AND f.school_type=s.school_type
 JOIN assessment_versions v ON v.form_id=f.id AND v.status='PUBLISHED'
@@ -64,8 +66,10 @@ export async function enterStudent(request, env) {
   } catch { return fail("INVALID_INPUT", 400); }
   if (!input || typeof input !== "object") return fail("INVALID_INPUT", 400);
   const accessCode = typeof input.accessCode === "string" ? input.accessCode.trim() : "";
+  const studentName = typeof input.studentName === "string" ? input.studentName.normalize("NFC").trim() : "";
   const { grade, classNumber, studentNumber } = input;
   if (!accessCode || accessCode.length > 128 ||
+      !studentName || [...studentName].length > 50 || /[\u0000-\u001F\u007F]/u.test(studentName) ||
       !Number.isInteger(grade) || grade < 1 || grade > 3 ||
       !Number.isInteger(classNumber) || classNumber < 1 || classNumber > 999 ||
       !Number.isInteger(studentNumber) || studentNumber < 1 || studentNumber > 999)
@@ -84,6 +88,9 @@ export async function enterStudent(request, env) {
   if (rows.length === 0) return fail("ENTRY_NOT_ALLOWED", 403);
   if (rows.length !== 1) return fail("AMBIGUOUS_CONFIGURATION", 409);
   const row = rows[0];
+  const storedStudentName = typeof row.student_name === "string" ? row.student_name.normalize("NFC").trim() : "";
+  if (storedStudentName && storedStudentName !== studentName &&
+      row.existing_status !== "IN_PROGRESS") return fail("STUDENT_NAME_MISMATCH", 409);
   if (row.existing_status === "COMPLETED") return fail("ALREADY_COMPLETED", 409);
   if (row.existing_id && (row.existing_status !== "IN_PROGRESS" ||
       row.existing_code !== row.access_code_id || row.existing_version !== row.version_id ||
@@ -112,19 +119,27 @@ export async function enterStudent(request, env) {
   const revoke = `UPDATE assessment_sessions SET revoked_at=?2
     WHERE assessment_id=(SELECT assessment_id FROM assessment_sessions WHERE id=?1)
       AND id<>?1 AND revoked_at IS NULL`;
-  const details = `SELECT a.id AS assessment_id,s.school_name,s.school_type,s.region_sido_code,
+  const details = `SELECT a.id AS assessment_id,s.school_name,st.student_name,s.school_type,s.region_sido_code,
       cl.academic_year,cl.grade,cl.class_number,se.student_number,a.version_id,v.question_count
     FROM assessment_sessions ss JOIN assessments a ON a.id=ss.assessment_id
-    JOIN student_enrollments se ON se.id=a.student_enrollment_id JOIN classes cl ON cl.id=se.class_id
+    JOIN student_enrollments se ON se.id=a.student_enrollment_id JOIN students st ON st.id=se.student_id
+    JOIN classes cl ON cl.id=se.class_id
     JOIN schools s ON s.id=cl.school_id JOIN assessment_versions v ON v.id=a.version_id
     WHERE ss.id=?1`;
-  const batch = await env.DB.batch([
+  const statements = [];
+  if (storedStudentName !== studentName) {
+    statements.push(env.DB.prepare(
+      "UPDATE students SET student_name=?1 WHERE id=?2"
+    ).bind(studentName, row.student_id));
+  }
+  statements.push(
     env.DB.prepare(insertAssessment).bind(...args, assessmentId),
     env.DB.prepare(insertSession).bind(...args, sessionId, tokenDigest, expiresAt),
     env.DB.prepare(revoke).bind(sessionId, nowIso),
     env.DB.prepare(details).bind(sessionId)
-  ]);
-  const detail = batch[3].results[0];
+  );
+  const batch = await env.DB.batch(statements);
+  const detail = batch[batch.length - 1].results[0];
   if (!detail) return fail("ENTRY_CHANGED_RETRY", 409);
   const cookieParts = [
     `cfinder_student=${token}`,
@@ -138,6 +153,7 @@ export async function enterStudent(request, env) {
 
   return Response.json({
     ok: true, assessmentId: detail.assessment_id, schoolName: detail.school_name,
+    studentName: detail.student_name || studentName,
     schoolType: detail.school_type, regionSidoCode: detail.region_sido_code,
     academicYear: detail.academic_year, grade: detail.grade,
     classNumber: detail.class_number, studentNumber: detail.student_number,

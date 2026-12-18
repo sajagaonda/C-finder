@@ -13,6 +13,7 @@ import { validateStudentEntry } from '../../../lib/assessment/validation'
 
 type FormState = {
   accessCode: string
+  studentName: string
   grade: string
   classNumber: string
   studentNumber: string
@@ -20,6 +21,7 @@ type FormState = {
 
 const initialForm: FormState = {
   accessCode: '',
+  studentName: '',
   grade: '',
   classNumber: '',
   studentNumber: '',
@@ -138,6 +140,10 @@ export default function StudentEntryPage() {
                 <dd>{result.schoolName}</dd>
               </div>
               <div className={styles.detailRow}>
+                <dt>학생 이름</dt>
+                <dd>{result.studentName}</dd>
+              </div>
+              <div className={styles.detailRow}>
                 <dt>검사 대상</dt>
                 <dd>{schoolTypeLabel(result.schoolType)}</dd>
               </div>
@@ -210,6 +216,33 @@ export default function StudentEntryPage() {
               ) : (
                 <p id="accessCode-help" className={styles.helperText}>
                   인증코드는 학교에서 전달받은 내용을 그대로 입력해 주세요.
+                </p>
+              )}
+            </div>
+
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor="studentName">
+                학생 이름 <span className={styles.required}>필수</span>
+              </label>
+              <input
+                id="studentName"
+                name="studentName"
+                className={`${styles.input} ${fieldErrors.studentName ? styles.inputError : ''}`}
+                type="text"
+                value={form.studentName}
+                onChange={event => updateField('studentName', event.target.value)}
+                placeholder="학생 이름을 입력해 주세요"
+                autoComplete="name"
+                maxLength={50}
+                aria-invalid={Boolean(fieldErrors.studentName)}
+                aria-describedby={fieldErrors.studentName ? 'studentName-error' : 'studentName-help'}
+                disabled={isSubmitting}
+              />
+              {fieldErrors.studentName ? (
+                <p id="studentName-error" className={styles.fieldError}>{fieldErrors.studentName}</p>
+              ) : (
+                <p id="studentName-help" className={styles.helperText}>
+                  결과 보고서와 PDF에 표시할 이름을 입력해 주세요.
                 </p>
               )}
             </div>
@@ -301,8 +334,8 @@ export default function StudentEntryPage() {
             </button>
 
             <p className={styles.privacyNote}>
-              입력한 학년·반·번호는 검사 대상 확인에 사용됩니다.
-              학생 이름이나 전화번호는 이 화면에서 입력하지 않습니다.
+              입력한 이름은 검사 결과 보고서와 PDF에 표시되며, 학년·반·번호는 검사 대상 확인에 사용됩니다.
+              이름은 학생 본인 여부를 단독으로 확인하는 인증 수단은 아닙니다.
             </p>
           </form>
         )}

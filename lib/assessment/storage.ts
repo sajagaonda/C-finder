@@ -8,6 +8,7 @@ export function saveStudentEntrySession(value: StudentEnterResponse): boolean {
   const session: StudentEntrySession = {
     assessmentId: value.assessmentId,
     schoolName: value.schoolName,
+    studentName: value.studentName,
     schoolType: value.schoolType,
     regionSidoCode: value.regionSidoCode,
     academicYear: value.academicYear,
@@ -38,6 +39,7 @@ export function readStudentEntrySession(): StudentEntrySession | null {
     if (
       typeof value.assessmentId !== 'string' ||
       typeof value.schoolName !== 'string' ||
+      typeof value.studentName !== 'string' ||
       (value.schoolType !== 'MIDDLE' && value.schoolType !== 'HIGH') ||
       typeof value.academicYear !== 'number' ||
       typeof value.grade !== 'number' ||

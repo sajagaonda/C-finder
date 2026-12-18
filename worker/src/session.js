@@ -29,7 +29,7 @@ SELECT
   a.id AS assessment_id,
   a.status AS assessment_status,
   ss.id AS session_id,
-  cl.grade, cl.class_number, se.student_number, s.school_name,
+  cl.grade, cl.class_number, se.student_number, s.school_name, st.student_name,
   a.version_id,
   s.school_type,
   v.question_count,
@@ -39,6 +39,7 @@ JOIN assessments a ON a.id = ss.assessment_id
 JOIN assessment_versions v ON v.id = a.version_id
 JOIN assessment_forms f ON f.id = v.form_id
 JOIN student_enrollments se ON se.id = a.student_enrollment_id
+JOIN students st ON st.id = se.student_id
 JOIN classes cl ON cl.id = se.class_id
 JOIN schools s ON s.id = cl.school_id
 JOIN contract_entitlements e ON e.id = a.entitlement_id

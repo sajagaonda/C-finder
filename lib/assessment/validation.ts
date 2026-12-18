@@ -5,6 +5,7 @@ import type {
 
 export type StudentEntryFormValues = {
   accessCode: string
+  studentName: string
   grade: string
   classNumber: string
   studentNumber: string
@@ -26,6 +27,7 @@ export function validateStudentEntry(
 ): StudentEntryValidationResult {
   const errors: StudentEntryFieldErrors = {}
   const accessCode = input.accessCode.trim()
+  const studentName = input.studentName.normalize('NFC').trim()
   const grade = parseInteger(input.grade)
   const classNumber = parseInteger(input.classNumber)
   const studentNumber = parseInteger(input.studentNumber)
@@ -34,6 +36,12 @@ export function validateStudentEntry(
     errors.accessCode = '학교 인증코드를 입력해 주세요.'
   } else if (accessCode.length > 128) {
     errors.accessCode = '인증코드는 128자 이내로 입력해 주세요.'
+  }
+
+  if (!studentName) {
+    errors.studentName = '학생 이름을 입력해 주세요.'
+  } else if ([...studentName].length > 50 || /[\u0000-\u001F\u007F]/u.test(studentName)) {
+    errors.studentName = '이름은 특수 제어문자 없이 50자 이내로 입력해 주세요.'
   }
 
   if (grade === null || grade < 1 || grade > 3) {
@@ -53,7 +61,7 @@ export function validateStudentEntry(
   }
 
   return {
-    value: { accessCode, grade, classNumber, studentNumber },
+    value: { accessCode, studentName, grade, classNumber, studentNumber },
     errors: {},
   }
 }
