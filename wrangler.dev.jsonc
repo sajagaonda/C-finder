@@ -19,7 +19,7 @@
     {
       "binding": "DB",
       "database_name": "cfinder-dev",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "database_id": "af5543c3-e2d7-40c0-8319-1a03a61d9dd9",
       "migrations_dir": "worker/migrations"
     }
   ]

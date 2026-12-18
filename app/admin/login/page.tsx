@@ -2,7 +2,10 @@
 import {FormEvent,useState} from 'react'
 import {useRouter} from 'next/navigation'
 import styles from '../admin.module.css'
-const API=(process.env.NEXT_PUBLIC_CFINDER_API_BASE_URL||'http://localhost:8787').replace(/\/+$/,'')
+const API = (
+  process.env.NEXT_PUBLIC_CFINDER_API_BASE_URL ??
+  (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:8787')
+).replace(/\/+$/, '')
 export default function AdminLogin(){
  const router=useRouter(),[loginId,setLoginId]=useState(''),[password,setPassword]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false)
  async function submit(e:FormEvent){e.preventDefault();setBusy(true);setError('')

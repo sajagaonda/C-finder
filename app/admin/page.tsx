@@ -2,7 +2,10 @@
 import {useEffect,useMemo,useState} from 'react'
 import {useRouter} from 'next/navigation'
 import styles from './admin.module.css'
-const API=(process.env.NEXT_PUBLIC_CFINDER_API_BASE_URL||'http://localhost:8787').replace(/\/+$/,'')
+const API = (
+  process.env.NEXT_PUBLIC_CFINDER_API_BASE_URL ??
+  (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:8787')
+).replace(/\/+$/, '')
 type AnyRow=Record<string,any>
 async function api(path:string,options:RequestInit={}){const r=await fetch(`${API}${path}`,{...options,credentials:'include',headers:{'Content-Type':'application/json',...(options.headers||{})}});const d=await r.json();if(!r.ok)throw new Error(d.error||'요청 실패');return d}
 const num=(v:any)=>Number(v||0).toLocaleString('ko-KR')

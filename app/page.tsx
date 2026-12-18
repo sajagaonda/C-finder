@@ -1,20 +1,7 @@
-import Link from 'next/link'
-import styles from './home.module.css'
+import StudentEntryPage from './assessment/enter/page'
 
-export default function Home() {
-  return (
-    <main className={styles.page}>
-      <section className={styles.card}>
-        {/* 검사 소개 */}
-        <h1 className={styles.title}>C-Finder 진단검사</h1>
-        <p className={styles.description}>검사 대상을 선택해 주세요.</p>
-
-        {/* 학교급 선택 */}
-        <div className={styles.choiceList}>
-          <Link className={styles.middleLink} href='/test-cfinder-middle'>중학생용 검사</Link>
-          <Link className={styles.highLink} href='/test-cfinder-high'>고등학생용 검사</Link>
-        </div>
-      </section>
-    </main>
-  )
+// 서비스 루트 주소(/)에서도 학생 인증 화면을 바로 표시합니다.
+// 기존 학교급 선택/레거시 테스트 시작 화면은 더 이상 메인 화면으로 노출하지 않습니다.
+export default function HomePage() {
+  return <StudentEntryPage />
 }
