@@ -23,10 +23,10 @@ try {
       ? window.location.origin
       : ''
 
-  const basePath =
-    process.env.NODE_ENV === 'production'
-      ? '/C-finder'
-      : ''
+  // next.config.js에서 현재 배포 대상에 맞춰 주입한 경로를 사용합니다.
+  // Cloudflare Workers: ''
+  // GitHub Pages: '/C-finder'
+  const basePath = process.env.CFINDER_PUBLIC_BASE_PATH ?? ''
 
   Font.register({
     family: 'Pretendard',

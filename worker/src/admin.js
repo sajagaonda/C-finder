@@ -36,15 +36,118 @@ function cookieHeader(value,maxAge,request){
   const secure = new URL(request.url).protocol === "https:" ? "; Secure" : "";
   return `cfinder_admin=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure}`;
 }
-async function verifyPassword(password,stored){
-  try{
-    const [scheme,iter,salt,expected]=stored.split("$");
-    if(scheme!=="pbkdf2"||!iter||!salt||!expected) return false;
-    const key=await crypto.subtle.importKey("raw",enc.encode(password),"PBKDF2",false,["deriveBits"]);
-    const bits=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:Uint8Array.from(atob((salt.replace(/-/g,"+").replace(/_/g,"/")+"===").slice(0,Math.ceil(salt.length/4)*4)),c=>c.charCodeAt(0)),iterations:Number(iter)},key,256);
-    const actual=btoa(String.fromCharCode(...new Uint8Array(bits))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
-    return actual===expected;
-  }catch{return false;}
+async function hmacDigest(secret, message) {
+  const secretBytes = enc.encode(secret);
+  if (secretBytes.length < 32) {
+    throw new Error("ADMIN_PASSWORD_PEPPER_INVALID");
+  }
+
+  const key = await crypto.subtle.importKey(
+    "raw",
+    secretBytes,
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+
+  return new Uint8Array(await crypto.subtle.sign("HMAC", key, message));
+}
+
+async function verifyPassword(password, stored, loginId, env) {
+  try {
+    const parts = String(stored || "").split("$");
+    if (
+      parts.length !== 4 ||
+      parts[0] !== "hmac-sha256" ||
+      parts[1] !== "v1" ||
+      !parts[2] ||
+      !parts[3]
+    ) {
+      return false;
+    }
+
+    const salt = fromB64url(parts[2]);
+    const expected = fromB64url(parts[3]);
+
+    if (salt.length !== 16 || expected.length !== 32) {
+      return false;
+    }
+
+    const prefix = enc.encode("cfinder-admin-password-v1\u0000");
+    const account = enc.encode(loginId);
+    const passwordBytes = enc.encode(password);
+    const separator = new Uint8Array([0]);
+
+    const message = new Uint8Array(
+      prefix.length + account.length + separator.length +
+      salt.length + separator.length + passwordBytes.length
+    );
+
+    let offset = 0;
+    message.set(prefix, offset);
+    offset += prefix.length;
+    message.set(account, offset);
+    offset += account.length;
+    message.set(separator, offset);
+    offset += separator.length;
+    message.set(salt, offset);
+    offset += salt.length;
+    message.set(separator, offset);
+    offset += separator.length;
+    message.set(passwordBytes, offset);
+
+    const actual = await hmacDigest(env.ADMIN_PASSWORD_PEPPER, message);
+
+    let diff = expected.length ^ actual.length;
+    for (let i = 0; i < 32; i += 1) {
+      diff |= expected[i] ^ actual[i];
+    }
+
+    return diff === 0;
+  } catch {
+    return false;
+  }
+}
+
+async function takeAdminLoginAttempt(request, env) {
+  const pepper = env.ADMIN_PASSWORD_PEPPER;
+  if (!pepper || enc.encode(pepper).length < 32) {
+    return { configured: false, allowed: false, ipHash: null };
+  }
+
+  const ip = request.headers.get("CF-Connecting-IP") || "local-development";
+  const ipMessage = enc.encode(`cfinder-admin-login-ip-v1\u0000${ip}`);
+  const ipHash = hex(await hmacDigest(pepper, ipMessage));
+  const nowMs = Date.now();
+  const resetBefore = nowMs - 15 * 60 * 1000;
+
+  // 오래된 IP 버킷만 정리합니다. 로그인 시도 기록 외의 데이터는 건드리지 않습니다.
+  await env.DB.prepare(
+    "DELETE FROM admin_login_rate_limits WHERE window_started_at < ?"
+  ).bind(nowMs - 24 * 60 * 60 * 1000).run();
+
+  const row = await env.DB.prepare(`
+    INSERT INTO admin_login_rate_limits(ip_hash, window_started_at, attempt_count)
+    VALUES(?, ?, 1)
+    ON CONFLICT(ip_hash) DO UPDATE SET
+      window_started_at = CASE
+        WHEN admin_login_rate_limits.window_started_at <= ?
+        THEN excluded.window_started_at
+        ELSE admin_login_rate_limits.window_started_at
+      END,
+      attempt_count = CASE
+        WHEN admin_login_rate_limits.window_started_at <= ?
+        THEN 1
+        ELSE admin_login_rate_limits.attempt_count + 1
+      END
+    RETURNING attempt_count
+  `).bind(ipHash, nowMs, resetBefore, resetBefore).first();
+
+  return {
+    configured: true,
+    allowed: Number(row?.attempt_count || 0) <= 10,
+    ipHash
+  };
 }
 async function admin(request,env){
   const token=cookie(request,"cfinder_admin"); if(!token) return null;
@@ -63,45 +166,90 @@ async function audit(env,user,action,type,entity,detail={}){
     VALUES(?,?,?,?,?,?,?)`).bind(id(),user.id,action,type,entity,JSON.stringify(detail),now()).run();
 }
 async function login(request,env){
-  let body; try{body=await request.json()}catch{return fail("INVALID_JSON")}
-  const loginId=String(body.loginId||"").trim(), password=String(body.password||"");
-  if(!loginId||!password||loginId.length>100||password.length>200) return fail("INVALID_INPUT",400);
-const user = await env.DB.prepare(
-  "SELECT id,password_hash,name,role,status FROM users WHERE login_id=?"
-).bind(loginId).first();
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return fail("INVALID_JSON");
+  }
 
-if (!user) {
+  const loginId = String(body.loginId || "").trim();
+  const password = String(body.password || "");
+
+  if (!loginId || Array.from(password).length < 10 || loginId.length > 100 || password.length > 200) {
+    return fail("INVALID_INPUT", 400);
+  }
+
+  if (!env.ADMIN_PASSWORD_PEPPER || enc.encode(env.ADMIN_PASSWORD_PEPPER).length < 32) {
+    return fail("ADMIN_AUTH_NOT_CONFIGURED", 503);
+  }
+
+  let rate;
+  try {
+    rate = await takeAdminLoginAttempt(request, env);
+  } catch (error) {
+    console.log("[ADMIN_LOGIN_RATE_LIMIT_ERROR]", {
+      errorName: error instanceof Error ? error.name : "UNKNOWN"
+    });
+    return fail("ADMIN_AUTH_TEMPORARILY_UNAVAILABLE", 503);
+  }
+
+  if (!rate.configured) {
+    return fail("ADMIN_AUTH_NOT_CONFIGURED", 503);
+  }
+
+  if (!rate.allowed) {
+    return fail("TOO_MANY_LOGIN_ATTEMPTS", 429);
+  }
+
+  const user = await env.DB.prepare(
+    "SELECT id,login_id,password_hash,name,role,status FROM users WHERE login_id=?"
+  ).bind(loginId).first();
+
+  // 사용자 존재 여부에 따른 응답 시간 차이를 줄이기 위해 더미 해시도 동일한 HMAC 연산을 수행합니다.
+  const dummyHash = `hmac-sha256$v1$${b64url(new Uint8Array(16))}$${b64url(new Uint8Array(32))}`;
+  const passwordOk = await verifyPassword(
+    password,
+    user?.password_hash || dummyHash,
+    loginId,
+    env
+  );
+
+  const roleOk = !!user && user.role === "ADMIN";
+  const statusOk = !!user && user.status === "ACTIVE";
+  const hashParts = String(user?.password_hash || dummyHash).split("$");
+
   console.log("[ADMIN_LOGIN_DIAG]", {
-    userFound: false
+    userFound: !!user,
+    roleOk,
+    statusOk,
+    passwordOk,
+    hashScheme: hashParts[0],
+    hashVersion: hashParts[1],
+    saltLength: (hashParts[2] || "").length,
+    digestLength: (hashParts[3] || "").length
   });
 
-  return fail("LOGIN_FAILED", 401);
-}
+  if (!user || !roleOk || !statusOk || !passwordOk) {
+    return fail("LOGIN_FAILED", 401);
+  }
 
-const roleOk = user.role === "ADMIN";
-const statusOk = user.status === "ACTIVE";
-const passwordOk = await verifyPassword(password, user.password_hash);
+  const token = randomToken();
+  const expires = new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString();
 
-const hashParts = String(user.password_hash || "").split("$");
+  await env.DB.prepare(
+    "INSERT INTO user_sessions(id,user_id,token_hash,expires_at,created_at) VALUES(?,?,?,?,?)"
+  ).bind(id(), user.id, await tokenHash(token), expires, now()).run();
 
-console.log("[ADMIN_LOGIN_DIAG]", {
-  userFound: true,
-  roleOk,
-  statusOk,
-  passwordOk,
-  hashScheme: hashParts[0],
-  iterations: hashParts[1],
-  saltLength: (hashParts[2] || "").length,
-  digestLength: (hashParts[3] || "").length
-});
+  await env.DB.prepare(
+    "DELETE FROM admin_login_rate_limits WHERE ip_hash=?"
+  ).bind(rate.ipHash).run();
 
-if (!roleOk || !statusOk || !passwordOk) {
-  return fail("LOGIN_FAILED", 401);
-}
-  const token=randomToken(), expires=new Date(Date.now()+8*60*60*1000).toISOString();
-  await env.DB.prepare("INSERT INTO user_sessions(id,user_id,token_hash,expires_at,created_at) VALUES(?,?,?,?,?)")
-    .bind(id(),user.id,await tokenHash(token),expires,now()).run();
-  return json({ok:true,user:{name:user.name,role:user.role}},200,{"Set-Cookie":cookieHeader(token,8*60*60,request)});
+  return json(
+    { ok: true, user: { name: user.name, role: user.role } },
+    200,
+    { "Set-Cookie": cookieHeader(token, 8 * 60 * 60, request) }
+  );
 }
 async function dashboard(env){
  const [summary,monthly,schoolTypes,topSchools]=await Promise.all([
