@@ -66,8 +66,38 @@ async function login(request,env){
   let body; try{body=await request.json()}catch{return fail("INVALID_JSON")}
   const loginId=String(body.loginId||"").trim(), password=String(body.password||"");
   if(!loginId||!password||loginId.length>100||password.length>200) return fail("INVALID_INPUT",400);
-  const user=await env.DB.prepare("SELECT id,password_hash,name,role,status FROM users WHERE login_id=?").bind(loginId).first();
-  if(!user||user.role!=="ADMIN"||user.status!=="ACTIVE"||!(await verifyPassword(password,user.password_hash))) return fail("LOGIN_FAILED",401);
+const user = await env.DB.prepare(
+  "SELECT id,password_hash,name,role,status FROM users WHERE login_id=?"
+).bind(loginId).first();
+
+if (!user) {
+  console.log("[ADMIN_LOGIN_DIAG]", {
+    userFound: false
+  });
+
+  return fail("LOGIN_FAILED", 401);
+}
+
+const roleOk = user.role === "ADMIN";
+const statusOk = user.status === "ACTIVE";
+const passwordOk = await verifyPassword(password, user.password_hash);
+
+const hashParts = String(user.password_hash || "").split("$");
+
+console.log("[ADMIN_LOGIN_DIAG]", {
+  userFound: true,
+  roleOk,
+  statusOk,
+  passwordOk,
+  hashScheme: hashParts[0],
+  iterations: hashParts[1],
+  saltLength: (hashParts[2] || "").length,
+  digestLength: (hashParts[3] || "").length
+});
+
+if (!roleOk || !statusOk || !passwordOk) {
+  return fail("LOGIN_FAILED", 401);
+}
   const token=randomToken(), expires=new Date(Date.now()+8*60*60*1000).toISOString();
   await env.DB.prepare("INSERT INTO user_sessions(id,user_id,token_hash,expires_at,created_at) VALUES(?,?,?,?,?)")
     .bind(id(),user.id,await tokenHash(token),expires,now()).run();
