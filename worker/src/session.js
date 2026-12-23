@@ -74,7 +74,6 @@ WHERE ss.token_hash = ?1
     )
 )
   AND cl.status = 'ACTIVE'
-  AND s.status = 'ACTIVE'
   AND c.status = 'ACTIVE'
   AND e.starts_at <= ?2 AND ?2 < e.ends_at
   AND c.starts_at <= ?2 AND ?2 < c.ends_at

@@ -29,3 +29,13 @@
 .modalOverlay{position:fixed;inset:0;background:rgba(18,28,45,.48);display:grid;place-items:center;z-index:1000;padding:20px}
 .modal{width:min(100%,460px);background:#fff;border-radius:16px;padding:26px;box-shadow:0 20px 70px #10182840;display:grid;gap:14px}
 .modal h2{margin:0;font-size:20px}.modal p{margin:0;color:#68758a;font-size:14px}.modal strong{display:block;padding:14px;background:#f4f6fb;border-radius:10px;word-break:break-all}
+
+/* CRUD editor dialogs */
+.wideModal{width:min(100%,760px);max-height:90vh;overflow:auto}
+.modalActions{display:flex;justify-content:flex-end;gap:10px;margin-top:8px}
+.secondaryButton{border:1px solid #d7deea;border-radius:9px;padding:11px 16px;background:#fff;color:#334155;font-weight:700;cursor:pointer}
+.dangerButton{border:0;border-radius:9px;padding:9px 12px;background:#b42318;color:#fff;font-weight:700;cursor:pointer}
+.button:disabled,.dangerButton:disabled{opacity:.45;cursor:not-allowed}
+.checkField{display:flex;align-items:flex-start;gap:9px;color:#536176;font-size:13px;line-height:1.5}
+.checkField input{margin-top:2px}
+@media(max-width:900px){.wideModal{width:min(100%,620px)}}

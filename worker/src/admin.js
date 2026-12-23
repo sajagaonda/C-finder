@@ -295,28 +295,94 @@ async function neisSchools(request,env){
  }catch{return fail("NEIS_LOOKUP_FAILED",502)}
 }
 async function schools(request,env,user){
- const updateMatch=new URL(request.url).pathname.match(/^\/api\/v1\/admin\/schools\/([^/]+)\/update$/);
+ const path=new URL(request.url).pathname;
+ const deleteMatch=path.match(/^\/api\/v1\/admin\/schools\/([^/]+)\/delete$/);
+ if(deleteMatch&&request.method==="POST"){
+  const schoolId=deleteMatch[1];
+  const school=await env.DB.prepare("SELECT id,school_name,status FROM schools WHERE id=?").bind(schoolId).first();
+  if(!school)return fail("SCHOOL_NOT_FOUND",404);
+  if(school.status!=="INACTIVE")return fail("SCHOOL_MUST_BE_INACTIVE",409);
+  const refs=await env.DB.prepare(`SELECT
+    (SELECT COUNT(*) FROM contracts WHERE school_id=?1) AS contract_count,
+    (SELECT COUNT(*) FROM classes WHERE school_id=?1) AS class_count,
+    (SELECT COUNT(*) FROM school_memberships WHERE school_id=?1) AS membership_count`)
+    .bind(schoolId).first();
+  if(Number(refs.contract_count)>0||Number(refs.class_count)>0||Number(refs.membership_count)>0){
+   return json({ok:false,error:"SCHOOL_HAS_LINKED_DATA",details:refs},409);
+  }
+  try{
+    const deletable=`SELECT s.id FROM schools s WHERE s.id=? AND s.status='INACTIVE'
+      AND NOT EXISTS(SELECT 1 FROM contracts WHERE school_id=s.id)
+      AND NOT EXISTS(SELECT 1 FROM classes WHERE school_id=s.id)
+      AND NOT EXISTS(SELECT 1 FROM school_memberships WHERE school_id=s.id)`;
+    const results=await env.DB.batch([
+     env.DB.prepare(`UPDATE audit_logs SET school_id=NULL WHERE school_id IN (${deletable})`).bind(schoolId),
+     env.DB.prepare(`DELETE FROM schools WHERE id IN (${deletable})`).bind(schoolId)
+    ]);
+    if(!results[1]?.meta?.changes)return fail("SCHOOL_DELETE_BLOCKED",409);
+   }catch{return fail("SCHOOL_DELETE_BLOCKED",409)}
+  await audit(env,user,"SCHOOL_DELETE","SCHOOL",schoolId,{schoolName:school.school_name});
+  return json({ok:true});
+ }
+ const statusMatch=path.match(/^\/api\/v1\/admin\/schools\/([^/]+)\/status$/);
+ if(statusMatch&&request.method==="POST"){
+  let b;try{b=await request.json()}catch{return fail("INVALID_JSON")}
+  const status=String(b.status||"");
+  if(!["ACTIVE","INACTIVE"].includes(status))return fail("INVALID_STATUS");
+  const result=await env.DB.prepare("UPDATE schools SET status=?,updated_at=? WHERE id=?")
+   .bind(status,now(),statusMatch[1]).run();
+  if(!result.meta?.changes)return fail("SCHOOL_NOT_FOUND",404);
+  await audit(env,user,status==="ACTIVE"?"SCHOOL_REACTIVATE":"SCHOOL_DEACTIVATE","SCHOOL",statusMatch[1],{status});
+  return json({ok:true,status});
+ }
+ const updateMatch=path.match(/^\/api\/v1\/admin\/schools\/([^/]+)\/update$/);
  if(updateMatch&&request.method==="POST"){
   let b;try{b=await request.json()}catch{return fail("INVALID_JSON")}
-  const name=String(b.schoolName||"").trim(),sido=String(b.regionSidoCode||""),sigungu=String(b.regionSigunguCode||"");
-  if(!name)return fail("INVALID_INPUT");
-  const result=await env.DB.prepare("UPDATE schools SET school_name=?,region_sido_code=?,region_sigungu_code=?,updated_at=? WHERE id=?")
-   .bind(name,sido||null,sigungu||null,now(),updateMatch[1]).run();
-  if(!result.meta?.changes)return fail("SCHOOL_NOT_FOUND",404);
-  await audit(env,user,"SCHOOL_UPDATE","SCHOOL",updateMatch[1],{schoolName:name});
+  const schoolId=updateMatch[1];
+  const current=await env.DB.prepare("SELECT * FROM schools WHERE id=?").bind(schoolId).first();
+  if(!current)return fail("SCHOOL_NOT_FOUND",404);
+  const name=String(b.schoolName??current.school_name).trim();
+  const schoolType=String(b.schoolType??current.school_type);
+  const neis=String(b.neisSchoolCode??current.neis_school_code).trim();
+  const office=String(b.educationOfficeCode??current.education_office_code).trim();
+  const sido=String(b.regionSidoCode??current.region_sido_code??"").trim();
+  const sigungu=String(b.regionSigunguCode??current.region_sigungu_code??"").trim();
+  if(!name||name.length>100||!neis||neis.length>50||!office||office.length>50||
+     !["MIDDLE","HIGH","OTHER"].includes(schoolType))return fail("INVALID_INPUT");
+  if(schoolType!==current.school_type){
+   const usage=await env.DB.prepare(`SELECT
+    (SELECT COUNT(*) FROM contracts WHERE school_id=?1) AS contract_count,
+    (SELECT COUNT(*) FROM classes WHERE school_id=?1) AS class_count`)
+    .bind(schoolId).first();
+   if(Number(usage.contract_count)>0||Number(usage.class_count)>0)return fail("SCHOOL_TYPE_LOCKED_AFTER_DATA",409);
+  }
+  try{
+   await env.DB.prepare(`UPDATE schools SET school_name=?,school_type=?,neis_school_code=?,education_office_code=?,
+    region_sido_code=?,region_sigungu_code=?,updated_at=? WHERE id=?`)
+    .bind(name,schoolType,neis,office,sido||null,sigungu||null,now(),schoolId).run();
+  }catch{return fail("SCHOOL_DUPLICATE_OR_INVALID",409)}
+  await audit(env,user,"SCHOOL_UPDATE","SCHOOL",schoolId,{schoolName:name,schoolType,neisSchoolCode:neis,educationOfficeCode:office});
   return json({ok:true});
  }
  if(request.method==="GET"){
   const q=new URL(request.url).searchParams.get("q")||"";
-  const r=await env.DB.prepare(`SELECT s.*,(SELECT COUNT(*) FROM contracts c WHERE c.school_id=s.id) AS contract_count
+  const r=await env.DB.prepare(`SELECT s.*,
+    (SELECT COUNT(*) FROM contracts c WHERE c.school_id=s.id) AS contract_count,
+    (SELECT COUNT(*) FROM classes cl WHERE cl.school_id=s.id) AS class_count,
+    (SELECT COUNT(*) FROM school_memberships sm WHERE sm.school_id=s.id) AS membership_count,
+    (SELECT COUNT(*) FROM student_enrollments se JOIN classes cl ON cl.id=se.class_id WHERE cl.school_id=s.id) AS student_count,
+    (SELECT COUNT(*) FROM assessments a JOIN student_enrollments se ON se.id=a.student_enrollment_id
+      JOIN classes cl ON cl.id=se.class_id WHERE cl.school_id=s.id) AS assessment_count
    FROM schools s WHERE (?1='' OR s.school_name LIKE '%'||?1||'%' OR s.neis_school_code LIKE '%'||?1||'%')
    ORDER BY s.created_at DESC LIMIT 200`).bind(q).all();
-  return json({ok:true,items:r.results});
+  const items=(r.results||[]).map(s=>({...s,can_delete:
+    s.status==="INACTIVE"&&Number(s.contract_count)===0&&Number(s.class_count)===0&&Number(s.membership_count)===0}));
+  return json({ok:true,items});
  }
  if(request.method==="POST"){
   let b;try{b=await request.json()}catch{return fail("INVALID_JSON")}
   const schoolName=String(b.schoolName||"").trim(),schoolType=b.schoolType;
-  if(!schoolName||!["MIDDLE","HIGH","OTHER"].includes(schoolType))return fail("INVALID_INPUT");
+  if(!schoolName||schoolName.length>100||!["MIDDLE","HIGH","OTHER"].includes(schoolType))return fail("INVALID_INPUT");
   const sid=id(),t=now();
   const neis=String(b.neisSchoolCode||"").trim()||`MANUAL-${sid.slice(0,8)}`;
   const office=String(b.educationOfficeCode||"").trim()||"MANUAL";
@@ -361,22 +427,33 @@ async function contracts(request,env,user){
   const endAt=end.length===10?`${end}T23:59:59.999Z`:end;
   if(!number||!Number.isInteger(year)||year<2000||year>2200||!["ACTIVE","CLOSED","CANCELLED","DRAFT"].includes(status)||
      !start||!end||!(endAt>startAt)||!entitlementId||!Number.isInteger(quantity)||quantity<0)return fail("INVALID_INPUT");
-  const current=await env.DB.prepare(`SELECT e.used_quantity,
+  const current=await env.DB.prepare(`SELECT e.used_quantity,c.ends_at AS previous_ends_at,s.status AS school_status,
     (SELECT COUNT(*) FROM assessments a WHERE a.entitlement_id=e.id) AS assessment_count
-    FROM contract_entitlements e WHERE e.id=? AND e.contract_id=?`).bind(entitlementId,contractId).first();
+    FROM contract_entitlements e JOIN contracts c ON c.id=e.contract_id
+    JOIN schools s ON s.id=c.school_id
+    WHERE e.id=? AND e.contract_id=?`).bind(entitlementId,contractId).first();
   if(!current)return fail("ENTITLEMENT_NOT_FOUND",404);
   if(quantity<current.used_quantity)return fail("QUANTITY_BELOW_USED",409);
   if(year!==Number(b.originalApplicationYear)&&current.assessment_count>0)return fail("YEAR_LOCKED_AFTER_ASSESSMENTS",409);
+  if(status==="ACTIVE"&&current.school_status!=="ACTIVE")return fail("SCHOOL_INACTIVE",409);
+  const syncActiveCodeExpiry=b.syncActiveCodeExpiry===true;
   try{
-   await env.DB.batch([
+   const statements=[
     env.DB.prepare(`UPDATE contracts SET contract_number=?,application_year=?,starts_at=?,ends_at=?,status=? WHERE id=?`)
       .bind(number,year,startAt,endAt,status,contractId),
     env.DB.prepare(`UPDATE contract_entitlements SET quantity_limit=?,starts_at=?,ends_at=? WHERE id=?`)
       .bind(quantity,startAt,endAt,entitlementId)
-   ]);
+   ];
+   if(syncActiveCodeExpiry){
+    statements.push(env.DB.prepare(`UPDATE contract_access_codes SET valid_until=?
+      WHERE contract_id=? AND status='ACTIVE' AND valid_until=? AND valid_from<?`)
+      .bind(endAt,contractId,current.previous_ends_at,endAt));
+   }
+   await env.DB.batch(statements);
   }catch{return fail("CONTRACT_UPDATE_FAILED",409)}
-  await audit(env,user,"CONTRACT_UPDATE","CONTRACT",contractId,{number,year,status,quantity,startAt,endAt});
+  await audit(env,user,"CONTRACT_UPDATE","CONTRACT",contractId,{number,year,status,quantity,startAt,endAt,syncActiveCodeExpiry});
   return json({ok:true});
+
  }
  const quantityMatch=path.match(/^\/api\/v1\/admin\/contracts\/([^/]+)\/quantity$/);
  if(quantityMatch&&request.method==="POST"){
@@ -390,7 +467,7 @@ async function contracts(request,env,user){
   return json({ok:true});
  }
  if(request.method==="GET"){
-  const r=await env.DB.prepare(`SELECT c.*,s.school_name,
+  const r=await env.DB.prepare(`SELECT c.*,s.school_name,s.status AS school_status,s.school_type AS actual_school_type,
    e.id AS entitlement_id,e.assessment_form_id,e.line_number,e.quantity_limit,e.used_quantity,e.allocation_mode,
    f.school_type,e.quantity_limit-e.used_quantity AS remaining,
    p.enabled AS auto_registration_enabled,p.min_grade,p.max_grade,p.max_class_number,p.max_student_number
@@ -403,21 +480,38 @@ async function contracts(request,env,user){
  }
  if(request.method==="POST"){
   let b;try{b=await request.json()}catch{return fail("INVALID_JSON")}
-  const school=String(b.schoolId||""),number=String(b.contractNumber||"").trim(),form=String(b.assessmentFormId||"");
+  const school=String(b.schoolId||""),number=String(b.contractNumber||"").trim(),requestedForm=String(b.assessmentFormId||"");
   const quantity=Number(b.quantity),year=Number(b.applicationYear),start=String(b.startsAt||""),end=String(b.endsAt||"");
   const mode=b.allocationMode||"SCHOOL_POOL";
   const startAt=start.length===10?`${start}T00:00:00.000Z`:start;
   const endAt=end.length===10?`${end}T23:59:59.999Z`:end;
-  if(!school||!number||!form||!Number.isInteger(quantity)||quantity<0||!Number.isInteger(year)||!start||!end||!(endAt>startAt)||mode!=="SCHOOL_POOL")return fail("INVALID_INPUT");
+  if(!school||!number||!Number.isInteger(quantity)||quantity<0||!Number.isInteger(year)||!start||!end||!(endAt>startAt)||mode!=="SCHOOL_POOL")return fail("INVALID_INPUT");
   const autoEnabled=b.autoRegistrationEnabled===false?0:1;
   const minGrade=Number(b.minGrade??1),maxGrade=Number(b.maxGrade??3);
   const maxClass=Number(b.maxClassNumber??99),maxStudent=Number(b.maxStudentNumber??60);
   if(!Number.isInteger(minGrade)||!Number.isInteger(maxGrade)||minGrade<1||maxGrade>3||minGrade>maxGrade||
      !Number.isInteger(maxClass)||maxClass<1||maxClass>999||!Number.isInteger(maxStudent)||maxStudent<1||maxStudent>999)return fail("INVALID_POLICY");
-  const t=now(),cid=id(),eid=id();
+  const schoolRow=await env.DB.prepare("SELECT status,school_type FROM schools WHERE id=?").bind(school).first();
+   if(!schoolRow)return fail("SCHOOL_NOT_FOUND",404);
+   if(schoolRow.status!=="ACTIVE")return fail("SCHOOL_INACTIVE",409);
+   if(!["MIDDLE","HIGH"].includes(schoolRow.school_type))return fail("SCHOOL_TYPE_NOT_SUPPORTED",409);
+   const {results:availableForms}=await env.DB.prepare(`SELECT f.id FROM assessment_forms f
+     WHERE f.school_type=? AND
+       (SELECT COUNT(*) FROM assessment_versions v WHERE v.form_id=f.id AND v.status='PUBLISHED')=1
+     ORDER BY f.id`).bind(schoolRow.school_type).all();
+   if(!availableForms.length)return fail("ASSESSMENT_FORM_NOT_AVAILABLE",409);
+   if(requestedForm&&!availableForms.some(f=>f.id===requestedForm))
+     return fail("ASSESSMENT_FORM_MISMATCH_OR_UNAVAILABLE",409);
+   if(!requestedForm&&availableForms.length!==1)return fail("ASSESSMENT_FORM_SELECTION_REQUIRED",409);
+   const form=requestedForm||availableForms[0].id;
+   const t=now(),cid=id(),eid=id();
   try{
    await env.DB.batch([
-    env.DB.prepare(`INSERT INTO contracts(id,school_id,contract_number,application_year,contract_date,starts_at,ends_at,status) VALUES(?,?,?,?,?,?,?,'ACTIVE')`).bind(cid,school,number,year,t.slice(0,10),startAt,endAt),
+    env.DB.prepare(`INSERT INTO contracts(id,school_id,contract_number,application_year,contract_date,starts_at,ends_at,status)
+       SELECT ?,s.id,?,?,?,?,?,'ACTIVE' FROM schools s JOIN assessment_forms f ON f.id=? AND f.school_type=s.school_type
+       WHERE s.id=? AND s.status='ACTIVE' AND
+       (SELECT COUNT(*) FROM assessment_versions v WHERE v.form_id=f.id AND v.status='PUBLISHED')=1`)
+       .bind(cid,number,year,t.slice(0,10),startAt,endAt,form,school),
     env.DB.prepare(`INSERT INTO contract_entitlements(id,contract_id,assessment_form_id,line_number,quantity_limit,used_quantity,allocation_mode,starts_at,ends_at) VALUES(?,?,?,1,?,0,?,?,?)`).bind(eid,cid,form,quantity,mode,startAt,endAt),
     env.DB.prepare(`INSERT INTO contract_self_registration_policies
      (entitlement_id,enabled,min_grade,max_grade,max_class_number,max_student_number,created_at,updated_at)
@@ -477,7 +571,17 @@ async function accessCodes(request,env,user){
   const validFrom=fromRaw.length===10?`${fromRaw}T00:00:00.000Z`:fromRaw;
   const validUntil=untilRaw.length===10?`${untilRaw}T23:59:59.999Z`:untilRaw;
   if(!contractId||!validFrom||!validUntil||!(validUntil>validFrom))return fail("INVALID_INPUT");
-  const secret=env.ACCESS_CODE_SECRET;if(!secret)return fail("SERVER_SECRET_NOT_CONFIGURED",500);
+  const eligible=await env.DB.prepare(`SELECT c.status AS contract_status,s.status AS school_status,
+     EXISTS(SELECT 1 FROM contract_entitlements e JOIN assessment_forms f
+       ON f.id=e.assessment_form_id AND f.school_type=s.school_type
+       WHERE e.contract_id=c.id AND
+       (SELECT COUNT(*) FROM assessment_versions v WHERE v.form_id=f.id AND v.status='PUBLISHED')=1) AS has_matching_form
+     FROM contracts c JOIN schools s ON s.id=c.school_id WHERE c.id=?`).bind(contractId).first();
+  if(!eligible)return fail("CONTRACT_NOT_FOUND",404);
+  if(eligible.contract_status!=="ACTIVE")return fail("CONTRACT_NOT_ACTIVE",409);
+  if(eligible.school_status!=="ACTIVE")return fail("SCHOOL_INACTIVE",409);
+   if(!eligible.has_matching_form)return fail("ASSESSMENT_FORM_MISMATCH_OR_UNAVAILABLE",409);
+   const secret=env.ACCESS_CODE_SECRET;if(!secret)return fail("SERVER_SECRET_NOT_CONFIGURED",500);
   const code="CF-"+Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>x.toString(16).padStart(2,"0")).join("").toUpperCase();
   const key=await crypto.subtle.importKey("raw",enc.encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
   const digest=await crypto.subtle.sign("HMAC",key,enc.encode(code));
@@ -502,7 +606,9 @@ export async function handleAdminRequest(request,env,url){
  if(path==="/api/v1/admin/dashboard")return json({ok:true,...await dashboard(env)});
  if(path==="/api/v1/admin/neis-schools"&&request.method==="GET")return neisSchools(request,env);
  if(path==="/api/v1/admin/forms"&&request.method==="GET"){
-  const r=await env.DB.prepare("SELECT id,code,name,school_type FROM assessment_forms ORDER BY school_type").all();
+  const r=await env.DB.prepare(`SELECT f.id,f.code,f.name,f.school_type FROM assessment_forms f
+     WHERE (SELECT COUNT(*) FROM assessment_versions v WHERE v.form_id=f.id AND v.status='PUBLISHED')=1
+     ORDER BY f.school_type,f.id`).all();
   return json({ok:true,items:r.results});
  }
  if(path==="/api/v1/admin/schools"||path.startsWith("/api/v1/admin/schools/"))return schools(request,env,user);
